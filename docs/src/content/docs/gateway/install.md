@@ -20,6 +20,9 @@ starts with the machine, restarts after failures and serves its user interface i
 
 3. Open http://localhost:5180 in a browser on that machine.
 
+   The **⋯** menu at the top right of the gateway UI links this documentation (**Help** →
+   **Documentation**), and an empty **Overview** links [Configure the gateway](../configure/).
+
 The service is called `ProtocolBridgeGateway` (display name *Protocol Bridge Gateway*). It starts
 automatically, restarts 5 seconds after a crash (60 seconds after the third crash in a day)
 and logs to the Windows Event Log.

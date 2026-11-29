@@ -18,6 +18,12 @@ software is needed.
 Requirements: Windows 10 or 11 (64-bit) with the Microsoft Edge WebView2 runtime, which is
 preinstalled on current Windows.
 
+:::tip[Help from the app]
+These pages are one click away in the tester: **⋯** at the top right, then **Help** →
+**Documentation**. While no endpoint exists, the **Overview** also links
+[Connect to a device](../connect-a-device/).
+:::
+
 ## 1. Add a simulator
 
 1. Click **New endpoint** on the toolbar.
