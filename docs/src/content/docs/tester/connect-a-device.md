@@ -1,6 +1,6 @@
 ---
 title: Connect to a device
-description: Examples for reading a Modbus TCP meter, a Siemens S7 PLC, an OPC UA server, an IEC 61850 IED, a DNP3 outstation and a Logix controller with the tester.
+description: Examples for reading a Modbus TCP meter, a Siemens S7 PLC, an OPC UA server, a classic OPC DA server, an IEC 61850 IED, a DNP3 outstation and a Logix controller with the tester.
 sidebar:
   order: 2
 ---
@@ -65,12 +65,36 @@ Besides the polled addresses, the point `CPU.Run` shows the CPU state.
 | Nodes | `ns=2;s=Pump1.Speed` | extra node ids to subscribe to |
 
 With **Browse for variables** on, you do not have to type addresses: Protocol Bridge browses the
-server from **Browse root** (`i=85`, the Objects folder) and subscribes to what it finds.
+server from **Browse root** (`i=85`, the Objects folder) and subscribes to what it finds. To see the
+server first and pick variables or folders yourself, use the endpoint's **Browse server** tab:
+see [Browse a server](../browse-a-server/).
 
 With a secured policy, the server has to trust Protocol Bridge and Protocol Bridge has to trust the
 server. The first connection is usually rejected; open **Certificates**, find the server's
 certificate under **Rejected** and click **Trust**. Give the server the Protocol Bridge certificate
 shown under **This application**.
+
+## OPC DA server (Windows)
+
+Classic OPC DA servers run on Windows: install Protocol Bridge on the PC that hosts the server.
+It reads the items over local COM, without DCOM settings across the network. The OPC Core
+Components must be installed, as the DA server's setup usually does.
+
+Click **Find servers…** next to **Server**: Protocol Bridge lists the DA servers registered on the
+PC (or on **Computer**), connects once to the one you pick and shows its vendor, version and what it
+supports. **Use this server** fills in **Server**, **Computer**, the endpoint's name and, for an old
+server without data callbacks, **Read** mode.
+
+| Setting | Example | Notes |
+|---|---|---|
+| Server (ProgID or CLSID) | `Matrikon.OPC.Simulation.1` | filled in by **Find servers…** |
+| Items | `Random.Int4` | item IDs to read; or pick them on the **Browse server** tab |
+| Collect values by | `Subscription` | the server sends changes; `Read` polls every update rate |
+| Update rate (ms) | `1000` | |
+
+An OPC DA endpoint reads only what you choose: the items in **Items** and the folders it
+**follows**. Open the **Browse server** tab, check items or whole folders, and tick **Follow this
+folder** where new items should be read by themselves: see [Browse a server](../browse-a-server/).
 
 ## IEC 61850 IED
 
