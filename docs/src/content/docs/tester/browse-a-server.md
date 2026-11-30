@@ -9,7 +9,9 @@ An OPC UA or OPC DA client endpoint has a **Browse server** tab. It shows the se
 space as a tree, so you can see what the server has before you decide what Protocol Bridge reads,
 and come back later when the server has new items.
 
-Open the endpoint and click **Browse server** next to **Points** and **Settings**.
+Open the endpoint and click **Browse server** next to **Points** and **Settings**. While you add
+a new endpoint, **Browse server…** in the editor shows the same tree before the endpoint is
+saved: what you apply there is filled into the form and saved with the endpoint.
 
 ## Explore the tree
 
@@ -58,8 +60,12 @@ server gets later: the endpoint reads the folder again each time it connects. It
 followed folder show checked and locked. To read only part of it, untick **Follow** first: what
 is in the folder now stays checked, and you can uncheck items.
 
-An OPC DA endpoint reads nothing until you pick items or folders: to read the whole server, use
-**Select all** and follow the top.
+An OPC DA endpoint reads nothing until you pick items or folders, and its settings say so: to
+read the whole server, use **Select all** and follow the top. The followed folders are listed under
+**Followed branches** in the endpoint's settings, with **Remove** and **Show in tree**.
+
+A flat OPC DA server has no folders: type a filter (`Line1.*`) and click **Follow matching
+items** to read every item that matches, also new ones; the server does the filtering.
 
 ### Use as browse root (OPC UA)
 
