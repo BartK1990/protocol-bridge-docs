@@ -5,6 +5,11 @@ sidebar:
   order: 1
 ---
 
+import { Image } from 'astro:assets';
+import helpLight from '../../../assets/screens/help-menu-light.webp';
+import helpDark from '../../../assets/screens/help-menu-dark.webp';
+
+
 The gateway is the same Protocol Bridge, without a desktop window. It runs as a Windows service,
 starts with the machine, restarts after failures and serves its user interface in the browser.
 
@@ -22,6 +27,9 @@ starts with the machine, restarts after failures and serves its user interface i
 
    The **⋯** menu at the top right of the gateway UI links this documentation (**Help** →
    **Documentation**), and an empty **Overview** links [Configure the gateway](../configure/).
+
+   <Image src={helpLight} alt="The gateway UI on an empty configuration: the Overview links Configure the gateway, and the open ⋯ menu shows Help with Documentation and Protocol Bridge website" class="dark:sl-hidden" />
+   <Image src={helpDark} alt="The gateway UI on an empty configuration: the Overview links Configure the gateway, and the open ⋯ menu shows Help with Documentation and Protocol Bridge website" class="light:sl-hidden" />
 
 The service is called `ProtocolBridgeGateway` (display name *Protocol Bridge Gateway*). It starts
 automatically, restarts 5 seconds after a crash (60 seconds after the third crash in a day)
