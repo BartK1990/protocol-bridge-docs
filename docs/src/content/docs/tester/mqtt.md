@@ -82,8 +82,8 @@ takes effect with the next message, without reconnecting.
 | Decimal separator | `,` | how numbers in **strings** are written; `"2,55"` needs `,`. JSON numbers always use `.` |
 | Stale after | `0` s | a point without a message for this long becomes not topical; `0`: never |
 
-With **Text** payloads there are no fields: leave **Key field** empty, and each point is just its
-topic, for example `plant/pump1/speed`. The other formats a broker may use are added the same
+With **Text** payloads there are no fields: the form hides the field settings and ignores them,
+and each point is just its topic, for example `plant/pump1/speed` (a `|path` is refused). The other formats a broker may use are added the same
 way: their messages are read into the same structure, so the settings and points below work for
 them unchanged.
 
@@ -163,7 +163,7 @@ arrives with QoS 0, the publisher sends QoS 0 and Subscription QoS 1 changes not
 The check connects with the endpoint's client ID plus `-check`, so it never takes the endpoint's
 session over, and it publishes nothing. MQTT has no frame trace. Instead, the endpoint's
 status line counts the messages, how many gave a point a value, and those that did not (not JSON,
-without the key field, a key no point has), with the last one of them.
+without the key field, a key no point has), with the last message of each of those kinds.
 
 ## No broker at hand?
 
