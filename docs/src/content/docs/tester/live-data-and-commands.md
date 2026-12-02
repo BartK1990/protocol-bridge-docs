@@ -54,7 +54,7 @@ Only polling endpoints show a poll interval and cycle time, and only their value
 | Quality | **Good**, or the quality bits such as **IV** (invalid) or **NT** (not topical); then the value's flags as small labels (see *Flags* below). For a bad point also why, and when it was last good |
 | Time | the device's time stamp, or the time the value arrived |
 | Age | how fresh the value is (client endpoints, see below) |
-| Trend | the recent history of the value |
+| Trend | the recent history of the value, and **Add to trend**, which puts the point on a [trend](../trends/) (the table's toolbar does it for the selected rows) |
 
 ### Age: is the value fresh?
 

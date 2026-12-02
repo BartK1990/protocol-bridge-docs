@@ -104,6 +104,14 @@ as Sparkplug metrics under `Health/`; to keep the link's traffic low, the gatewa
 to them at most once every 5 seconds per endpoint, so the *Last update* tile in central can be up
 to 5 seconds behind the gateway's. The page is read-only, like the rest of it.
 
+## Trends in central
+
+**Trends** in central's explorer draws points of any gateways on one live chart, with the same
+page as the tester and the gateway: see [Trends](../../tester/trends/). On a gateway's page,
+**Add to trend** on a row, or above an endpoint's points for all shown points, starts one. Saved
+trends are kept in central's database and shared by its users; saving, changing and deleting them
+needs the Engineer role, and each change is in the audit log.
+
 ## Configurations from central
 
 **Configuration** on a gateway's toolbar opens its draft. Engineers edit it with the same

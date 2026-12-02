@@ -1,0 +1,127 @@
+---
+title: Trends
+description: Draw several points of any endpoints on one live chart, on up to four axes, as every change or sampled, and export the values as CSV.
+sidebar:
+  order: 3.2
+---
+
+import { Image } from 'astro:assets';
+import trendLight from '../../../assets/screens/trend-light.webp';
+import trendDark from '../../../assets/screens/trend-dark.webp';
+import addLight from '../../../assets/screens/trend-add-light.webp';
+import addDark from '../../../assets/screens/trend-add-dark.webp';
+
+A **trend** draws several points together on one live chart: a setpoint, the measured value and
+the valve position, or a breaker's state next to the current through it. The points can come from
+different endpoints and protocols, and in central from different gateways. The tester, the
+gateway and central have the same trend page.
+
+<Image src={trendLight} alt="A trend of four pens from two simulator endpoints: two on the left axis in kW, a counter on the right axis, an on/off point in the lane under the chart, and the tooltip with each pen's value, quality and time stamps" class="dark:sl-hidden" />
+<Image src={trendDark} alt="A trend of four pens from two simulator endpoints: two on the left axis in kW, a counter on the right axis, an on/off point in the lane under the chart, and the tooltip with each pen's value, quality and time stamps" class="light:sl-hidden" />
+
+## Open a trend
+
+- **Trends** in the explorer lists the saved trends and the open ones not saved yet (marked
+  `*`). **+** next to it opens a new, empty trend.
+- **Add to trend** on a points table puts points on a trend. It is on the table's toolbar for the
+  selected rows (*Add 2 to trend*) and on every row, next to the point's sparkline. In central's
+  page of a gateway, every row has it, and above each endpoint's points it adds all shown points
+  at once (narrow them with the filter first; a trend has up to 16 pens). The menu lists the open
+  trends, the saved ones and **New trend**; the trend opens with the points added. A trend
+  without room for them is shown disabled, and a point that is already on a trend is not added
+  twice.
+
+<Image src={addLight} alt="The points table's toolbar with two rows selected: the Add 2 to trend menu, open, offering New trend" class="dark:sl-hidden" />
+<Image src={addDark} alt="The points table's toolbar with two rows selected: the Add 2 to trend menu, open, offering New trend" class="light:sl-hidden" />
+
+On the trend page, **Add pens** picks points from every endpoint (in central: every gateway),
+grouped by endpoint, with a filter on the endpoint, address and name.
+
+## Pens and axes
+
+Each point on a trend is a **pen**: up to 16 per trend. The table under the chart is the legend:
+the pen's colour (pens 9 to 16 are dashed), a label you can change (by default *endpoint / name*,
+or the address), the point, its axis, the current value and quality, and how many values the
+trend has collected. A pen whose endpoint or point no longer exists is marked **missing** and
+kept.
+
+A trend has up to four **value axes**, each on the left or the right, with an automatic range
+(it fits the values shown) or a fixed **Min** and **Max**, and a unit as its label. New pens go
+to axis 1; move a pen with its **Axis** column. Values outside a fixed range are not drawn inside
+the chart but marked at its top or bottom edge. An axis with pens on it cannot be removed until
+they move.
+
+**On/off points** (Boolean) are drawn in a lane of their own under the chart, one row per pen,
+with the same time axis.
+
+## How values are drawn
+
+**Draw** chooses one of two modes for the whole trend:
+
+| | Every change | Sampled |
+|---|---|---|
+| A dot when | a value arrives | the interval ticks (**Every**, 0.1 s to 1 h; 1 s by default) |
+| Placed at | the value's time stamp | the tick |
+| Value | the value received | the pen's last value at the tick |
+| Two changes between ticks | both shown | only the last |
+| No change for a while | no dots; the line holds the value | a dot every tick |
+| Good for | events, fast and irregular changes, exact timing | comparing pens tick by tick, slow or steady values |
+
+Switching the mode redraws from the values already collected; nothing is lost.
+
+- **Time stamp** (every change only): **Device**, the value's own time stamp, or **Received**, when
+  Protocol Bridge received it, for devices whose clocks are wrong. A value that arrives late is
+  drawn at its place in time; a time stamp more than a minute ahead is drawn when it was received,
+  and the tooltip says so.
+- **Line**: **Step (hold)** keeps a value until the next one, as process values do; **Straight**
+  joins the dots. **Dots** off draws only the lines.
+- **Quality**: a good value is a filled dot, an uncertain one a hollow dot, a bad one a cross. While
+  an endpoint is offline the line has a gap.
+- **Window**: the last 1, 5, 15, 30 or 60 minutes, or 4, 8 or 24 hours, moving with the time.
+
+With more values than the chart is wide, each pixel column draws its first, lowest, highest and
+last value, so a short spike is never lost.
+
+Hover the chart for each pen's value (64-bit integers exactly), its quality, its time stamp and
+when it was received.
+
+## Pause and zoom
+
+**Pause** freezes the view; values keep being collected. Drag across the chart to zoom into a
+time range (this also pauses), double-click to zoom out, and **Live** to follow the latest values
+again.
+
+## Collected values, saved trends
+
+A trend collects values **while it is open**, from the moment you open it, and starts with each
+point's current value. Switching to another tab keeps collecting; closing the trend's tab stops it
+and frees its values. Nothing is collected in the background, and a trend is not a history: it
+shows nothing from before it was opened, and the values are gone when the app stops. It keeps up
+to 200,000 values per pen, within its window.
+
+**Save trend** keeps the trend's pens, axes and settings, never values:
+
+- in the tester and the gateway in `trends.json`, next to the configuration file
+  (`desktop.json` or `gateway.json`), so everyone using that gateway sees the same trends. Back
+  it up with the configuration. A file that cannot be read is kept as `trends.json.bad`;
+- in central in its database, shared by all its users. Everyone signed in opens the saved trends
+  and can build trends without saving them; saving, changing and deleting needs the **Engineer**
+  role or above, and each change is written to the audit log.
+
+In central the values come from the gateways' Sparkplug data: a gateway that goes offline leaves a
+gap, values it buffered while it was cut off are drawn at their own time stamps, and a value that
+arrives twice is drawn once.
+
+## Export as CSV
+
+**Export CSV** saves every collected value of every pen, in time order, one row each:
+
+```csv
+time,received,pen,gateway,endpoint,address,value,quality,note
+2027-01-15T08:00:02.000Z,2027-01-15T08:00:02.010Z,PLC A / 1,,plc-a,1,21.5,Good,
+2027-01-15T08:00:03.000Z,2027-01-15T08:00:03.000Z,Feeder total,gw-1,rtu,1001,18446744073709551615,Uncertain,
+```
+
+Times are UTC. `time` follows the trend's **Time stamp** choice; `gateway` is filled in central
+only. Values are exact (64-bit integers as their digits); quality is `Good`, `Uncertain` or
+`Bad`, and `note` marks a time stamp that was too far ahead.
