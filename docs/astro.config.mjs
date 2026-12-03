@@ -30,6 +30,7 @@ export default defineConfig({
                 },
                 { label: 'Tester', items: [{ autogenerate: { directory: 'tester' } }] },
                 { label: 'Gateway', items: [{ autogenerate: { directory: 'gateway' } }] },
+                { label: 'AI assistant', items: [{ autogenerate: { directory: 'assistant' } }] },
             ],
         }),
     ],
