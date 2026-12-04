@@ -5,6 +5,9 @@ Source of the public Protocol Bridge website, published with GitHub Pages.
 - Static HTML and CSS, no build step. [htmx](https://htmx.org) (vendored in `site/assets/htmx.min.js`)
   loads the example setups and the download section as small HTML fragments from `site/partials/`.
 - Diagrams are inline SVG styled by `site/assets/style.css`, so they follow the light and dark theme.
+- The site and documentation are public, and the product's source repository is private: never link to it
+  (its files, specs, ADRs, contracts, issues or pull requests) and never point readers to it. Describe what a
+  reader needs on the page itself. Links to this repository and its releases are fine.
 - Links are relative, so the site works under [https://bartk1990.github.io/protocol-bridge-docs](https://bartk1990.github.io/protocol-bridge-docs)
   and on a custom domain.
 - The documentation (`/docs/`, linked from the main menu) is an [Astro Starlight](https://starlight.astro.build)

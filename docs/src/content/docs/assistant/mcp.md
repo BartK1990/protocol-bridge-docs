@@ -213,9 +213,8 @@ finished proposals after 90 days; central keeps their audit entries.
 
 ## Tools
 
-Tool names and schemas are versioned; the full inputs and results are in the
-[MCP contract](https://github.com/BartK1990/protocol-bridge/blob/master/docs/contract/mcp.md).
-A client sees only the tools it may call.
+Tool names and schemas are versioned. Your assistant lists each tool's inputs when it connects,
+and it sees only the tools its client may call.
 
 | Tool | Returns or does | Needs |
 |---|---|---|
