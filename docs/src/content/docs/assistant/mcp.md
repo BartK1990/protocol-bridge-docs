@@ -162,12 +162,13 @@ Open one. The review page shows:
    connected clients). In central, the effect on a deployment, and a note that applying changes
    the draft only.
 4. **Check**: whether the configuration passes the runtime's check.
-5. **Secrets to fill in**: a new required password or key is left empty by the assistant, and you
-   type it in here before applying.
+5. **Secrets to fill in**: a new password or key is left empty by the assistant, and you type it
+   in here. One the protocol needs is marked required and must be filled in before applying; the
+   others are marked *(optional)* and may stay empty.
 6. **Conflicts**: operations whose object was changed after the proposal was made.
 
 **Apply** applies all of the proposal or none of it, after the usual confirmation with its impact.
-It is refused while there are conflicts, errors or unfilled secrets. On a gateway the local user
+It is refused while there are conflicts, errors or unfilled required secrets. On a gateway the local user
 applies; in central, an Engineer or above applies to a gateway's **draft** (deploying stays the
 usual, separate step) and an Admin to central's own configuration.
 
@@ -199,7 +200,9 @@ finished proposals after 90 days; central keeps their audit entries.
   or off, every token change and every proposal event are in the audit log with client, owner and
   reviewer.
 - **Limits per client.** 10 requests per second, 20 open proposals, 5,000 operations and 2 MB per
-  proposal. Beyond them a tool answers with an error naming the limit.
+  proposal. Beyond them a tool answers with an error naming the limit; other requests over the
+  10 per second are answered *429 Too Many Requests*. After 20 requests with a wrong token from
+  one machine within a minute, that machine is refused until the minute is over.
 
 ## Tools
 
