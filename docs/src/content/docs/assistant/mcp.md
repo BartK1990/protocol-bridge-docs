@@ -167,6 +167,13 @@ Open one. The review page shows:
    others are marked *(optional)* and may stay empty.
 6. **Conflicts**: operations whose object was changed after the proposal was made.
 
+**Open in editor** (Engineer or above in central, for a gateway's draft) opens the proposal's
+result in the editor's own pages, marked *new* and *changed*, without running anything. Adjust it
+there (rename an endpoint, remove points, fill in passwords) and use **Review and apply** in the
+bar to apply it once, or **Discard**. A change saved on the normal pages meanwhile makes the
+apply stop and ask you to open the proposal again. The assistant then reads *changed by
+reviewer*.
+
 **Apply** applies all of the proposal or none of it, after the usual confirmation with its impact.
 It is refused while there are conflicts, errors or unfilled required secrets. On a gateway the local user
 applies; in central, an Engineer or above applies to a gateway's **draft** (deploying stays the
