@@ -82,7 +82,8 @@ An endpoint with no configured or transferable discovered points exports a heade
 | `address` | Required. The protocol's native address or complete item/node identifier. |
 | `type` | Required. One of `Boolean`, `DoublePoint`, `Integer`, `Float`, `Counter` or `Bitstring`. |
 | `nativeType` | Optional column. The native encoding or point kind, where applicable. For Modbus and S7 it can also be encoded in the address. |
-| `byteOrder` | Modbus only. Optional `ABCD`, `CDAB`, `BADC` or `DCBA`. Leave it empty to use the endpoint's selected order. |
+| `byteOrder` | Modbus only. Optional `ABCD`, `CDAB`, `BADC` or `DCBA` for 32- and 64-bit points; `AB` (as is) or `BA` (bytes swapped) for 16-bit points. Leave it empty to use the endpoint's selected order. |
+| `commandOnly`, `commandKind`, `details` | IEC 104 only, optional. `commandOnly` is `true` for a point that only takes commands (no monitored value); `commandKind` is the command TypeID sent to the point, such as `C_SE_NC_1`; `details` holds the point's extra attributes, such as the command qualifier, as compact JSON (`{"qualifier":1}`). Export writes them as the point editor shows them. |
 | `name` | Optional column, every protocol. The point's name, up to 255 characters. |
 | `description` | Optional column, every protocol. Free text about the point, up to 1024 characters; it may span lines (quote the field). Export writes `name`, `description` and `readOnly` last. |
 | `readOnly` | Optional column, every protocol. `true` marks the point read-only: no command is sent to it (see [Read-only points](../live-data-and-commands/#read-only-points)). `false` clears the mark. |
