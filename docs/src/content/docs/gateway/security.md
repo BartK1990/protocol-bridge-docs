@@ -28,7 +28,7 @@ gateway.
 | Connection | Direction | Port | Used for | Protection |
 |---|---|---|---|---|
 | MQTT 5 to the broker | gateway → central | 8883 | live values (Sparkplug B), online state, commands, configuration notices | TLS 1.2/1.3, a client certificate per gateway, topic rules per gateway |
-| HTTPS to central | gateway → central | 443 | enrollment, certificate renewal, configuration downloads | TLS; every configuration checked against a SHA-256 hash and an Ed25519 signature |
+| HTTPS to central | gateway → central | 443 | enrollment, certificate renewal, configuration downloads, and the upload of the gateway's configuration when an engineer asks to see local changes (one-time token, to central's own address only, no redirects) | TLS; every configuration checked against a SHA-256 hash and an Ed25519 signature |
 | Device protocols | gateway → devices | per protocol | IEC 104, Modbus, S7, DNP3, OPC UA, OPC XML-DA, OPC DA (local COM, no network) | stay inside the OT network |
 | Server endpoints | OT clients → gateway | as configured | SCADA, HMI or historians reading the gateway | open only the ports of the servers you configure, on the OT side |
 
@@ -62,6 +62,9 @@ The gateway's web UI listens on `localhost` by default (see
   whole or not at all.
 - **The site keeps control.** Central cannot change `link.json`: the broker, the certificates,
   the signing key and whether remote commands are allowed are set on the gateway only.
+- **Local edits can be blocked.** A signed configuration can turn off configuration changes
+  through the gateway's UI and API. Only `"allowLocalEdits": true` in `link.json`, set on the
+  gateway, overrides it; central shows the override and records it in its audit log.
 - **Remote commands are opt-in.** They are off unless `allowRemoteControl` is `true` on the
   gateway, expire after 30 seconds, are never carried out twice, are allowed only to Operators
   and Admins, and each one is in central's audit log.

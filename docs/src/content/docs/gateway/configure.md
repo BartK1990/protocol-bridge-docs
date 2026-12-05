@@ -107,5 +107,8 @@ defaults; unknown fields are ignored.
 
 :::tip
 Gateways connected to [central](../connect-to-central/) get their configuration from central
-instead: edited there, checked, signed and deployed with one click.
+instead: edited there, checked, signed and deployed with one click. Local changes are still
+possible unless central blocks them; they are reported to central and replaced by the next
+deployment unless taken into central's draft (see
+[Configurations from central](../connect-to-central/#configurations-from-central)).
 :::
