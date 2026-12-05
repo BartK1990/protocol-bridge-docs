@@ -43,9 +43,16 @@ person here.* Confirm it. Turning it off closes open sessions at once; the token
   machine*) and the page shows the same warning. Central always serves HTTPS.
 - **Desktop** listens on `127.0.0.1:5190` (the port is a setting), only while the switch is on
   and the window is open. While the app is closed, assistants cannot reach it.
-- **A gateway linked to central only offers reading.** Its configuration comes from central, so
-  its proposal tools are not offered; the assistant is told to propose the change in central.
-  Unlink the gateway and they return.
+- **A gateway linked to central follows its *Local edits* setting.** While local edits are
+  allowed (or allowed by [override](../../gateway/connect-to-central/#blocking-local-edits)),
+  the proposal tools are offered, with a note in their descriptions that central manages the
+  gateway, that an applied change is reported to central as a local change and replaced by the
+  next deployment unless it is taken into central's draft, and that proposing at central is
+  preferred. Every proposal's review page shows the same warning, and an applied proposal is a
+  local change. While local edits are blocked, or the runtime is too old to report the setting,
+  the gateway offers reading only: the proposal tools are left out, a call answers *This
+  gateway's configuration is managed by Central ('…'); propose the change there.*, and
+  open proposals become stale. Unlink the gateway and the proposal tools return.
 - **Central cannot turn on a gateway's MCP server.** The switch is not part of a deployed
   configuration, so a deployment never opens a new way into a gateway.
 
@@ -231,7 +238,7 @@ and it sees only the tools its client may call.
 | `get_data_access_summary` | Access groups, grants and members by name, no credentials (central) | Read |
 | `get_values` | Current value, quality and age of an endpoint's points | Live values |
 | `get_endpoint_status` | State, health, last error, reconnects, connected clients | Live values |
-| `get_link_status` | The link to central (gateway, desktop) | Live values |
+| `get_link_status` | The link to central (gateway, desktop), including local changes and the *Local edits* state | Live values |
 | `get_gateway_status` | Online state and resource figures of a gateway (central) | Live values |
 | `create_proposal` | Starts a proposal as a draft, visible only to its client | Read and propose |
 | `add_operations`, `remove_operations` | Changes the draft; answers with the diff, impact, check and secrets to fill in | Read and propose |

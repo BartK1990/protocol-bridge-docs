@@ -51,7 +51,8 @@ gateway renews the certificate by itself 30 days before it expires.
   "certFile": "gateway.pem",
   "keyFile": "gateway.key",
   "configPublicKey": "<shown on central's Configuration page>",
-  "allowRemoteControl": false
+  "allowRemoteControl": false,
+  "allowLocalEdits": false
 }
 ```
 
@@ -62,9 +63,13 @@ gateway renews the certificate by itself 30 days before it expires.
 | `caFile`, `certFile`, `keyFile` | | written by `enroll`; paths are relative to `link.json` |
 | `configPublicKey` | | the key that signs configurations; without it, configurations from central are refused |
 | `allowRemoteControl` | `false` | accept commands from central's operators |
+| `centralUrl` | the address the gateway enrolled with | central's web address (`https://...`), used for configuration uploads and in the banner on the gateway's pages |
+| `allowLocalEdits` | `false` | allow edits on the gateway even when central blocks them; see [Blocking local edits](#blocking-local-edits). Read at start: restart the runtime after changing it |
 | `bufferMaxMb` | `100` | values kept on disk while central is unreachable |
 
-Unknown fields are an error, so a misspelled security setting does not go unnoticed.
+Unknown fields are an error, so a misspelled security setting does not go unnoticed. This also
+means a runtime too old to know `centralUrl` or `allowLocalEdits` refuses to start with them in
+`link.json`: upgrade the runtime first.
 
 ## 4. Start the runtime with the link
 
@@ -131,6 +136,97 @@ or copies it into the draft (**Edit from this version**).
 
 <Image src={deployLight} alt="Central: a gateway's draft with its endpoints and calculation group in the explorer, and the deployment's effect and comment before Deploy" class="dark:sl-hidden" />
 <Image src={deployDark} alt="Central: a gateway's draft with its endpoints and calculation group in the explorer, and the deployment's effect and comment before Deploy" class="light:sl-hidden" />
+
+### Local changes on the gateway
+
+A gateway linked to central can still be edited on its own pages or through its API, unless
+central blocks it (see [Blocking local edits](#blocking-local-edits)). The gateway reports
+whether its running configuration differs from the last version central deployed. These are
+**local changes**: since when, where they came from (changes saved in the gateway's UI or API, or
+the configuration file changed while the runtime was stopped), and which endpoints (by id, up to
+100) and which sections (mappings, calculations, resources) differ. A deployment itself never
+counts as a local change, and neither does a runtime upgrade.
+
+Central's gateway list and a gateway's configuration overview show one of:
+
+- **version N**: the gateway runs what central deployed.
+- **version N, changed locally since …**: with local changes, the overview names the changed
+  endpoints and sections.
+- **runs its own configuration**: nothing was ever deployed to it from central.
+- **version N rejected, runs M**: the gateway refused version N and keeps running M.
+- **Local changes unknown**: the gateway runtime is too old to report it, or the version was
+  deployed before it could.
+
+The gateway's own configuration pages show a banner, **Managed by Central (…), version
+N.**, followed by one of:
+
+- no local changes: *Changes you save here are reported to Central. The next deployment replaces
+  them unless someone loads them into the draft there.*
+- local changes: *This gateway differs from version N since … (where they came from). The next deployment from
+  Central replaces these changes unless they are loaded into the draft there.*
+- blocked or override, see below.
+
+The confirmation after saving repeats the one-line warning. After a deployment replaced local
+changes, the banner and the **Link to central** section of the **Resources** page say *Version N+1
+from Central replaced local changes made since …* until the next local change.
+
+### See what changed, and take it into the draft
+
+On a gateway's configuration overview in central, **See what changed on the gateway** (Engineer
+or above) asks the gateway for its running configuration and shows the difference from the
+deployed version. Secrets show only as *set* or *changed*, never their values. **Take into draft**
+replaces the draft with the gateway's configuration, after a confirmation that shows the
+difference from the current draft and warns if the draft had changes of its own. It is written to
+central's audit log. Nothing changes on the gateway; deploy as usual to make it the new version.
+
+How it works: central sends a one-time request over MQTT, and the gateway uploads its
+configuration over HTTPS to central's own address only: the `centralUrl` in `link.json`, else the
+address it enrolled with. It never follows a redirect. Central accepts the upload only with a valid
+one-time token (for one gateway, used once, and valid only while central waits for the
+upload: 15 seconds), a matching checksum, at most 10 MB, and a configuration that passes the
+check. A
+gateway without central's address in `link.json` does not upload, and central says so. Stored
+secrets travel in their encrypted form.
+
+### Deploying over local changes
+
+When the gateway has local changes, **Deploy as version N** fetches the gateway's configuration
+first and shows that the gateway differs from version M since …, that deploying replaces
+these local changes, the difference from what the gateway runs to what is deployed, and the
+impact on each endpoint against what it runs. Choose **Take into draft first**, **Deploy
+anyway** or **Cancel**. **Deploy anyway** is written to the audit log with the checksum of the
+configuration it replaced.
+
+If the gateway cannot be reached, the confirmation says why, names the changed endpoints and
+sections, and marks their impact as unknown. For a gateway too old to report local changes it
+says *Deploying replaces any local changes on this gateway*.
+
+If someone edits the gateway after the confirmation was shown, the gateway rejects the
+deployment (*The gateway changed locally after the deployment was confirmed.*) and nothing changes
+there. Confirm again.
+
+**Roll back to this version** asks the same way first when the gateway has local changes, runs
+its own configuration or cannot tell.
+
+### Blocking local edits
+
+A gateway's configuration overview has **Local edits: Allowed / Blocked** (default *Allowed*). It
+is saved in the draft and takes effect with the next deployment, like any change, and it is part
+of the signed configuration. A gateway runtime too old for this ignores the setting; central says
+*The block needs a newer runtime*.
+
+While blocked, the gateway refuses every configuration change made through its UI or API (*This
+gateway's configuration is managed by Central ('…'); change it there.*), and its
+configuration pages are read-only with the banner *Local configuration changes are turned off for
+this gateway. Change it at Central.* Still working while blocked: live values and commands,
+starting, stopping and restarting endpoints, checks, browsing, frame traces, and certificates
+(import, trust, reject, delete).
+
+**Override.** For emergencies and commissioning, set `"allowLocalEdits": true` in the gateway's
+`link.json` and restart the runtime. Local edits are then allowed despite the block. The gateway
+reports it, central shows a red **local edits allowed by override** badge on the gateway list and
+writes it to the audit log the first time it sees it, and no deployment can remove it, because
+central cannot change `link.json`.
 
 A configuration from central cannot change `link.json`, so a bad deployment never cuts the
 gateway off from central.
