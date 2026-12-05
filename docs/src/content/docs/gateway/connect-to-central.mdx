@@ -179,8 +179,9 @@ central's audit log. Nothing changes on the gateway; deploy as usual to make it 
 How it works: central sends a one-time request over MQTT, and the gateway uploads its
 configuration over HTTPS to central's own address only: the `centralUrl` in `link.json`, else the
 address it enrolled with. It never follows a redirect. Central accepts the upload only with a valid
-one-time token (valid for 5 minutes, for one gateway, used once), a matching checksum, at most
-10 MB, and a configuration that passes the check. It waits 15 seconds for the gateway. A
+one-time token (for one gateway, used once, and valid only while central waits for the
+upload: 15 seconds), a matching checksum, at most 10 MB, and a configuration that passes the
+check. A
 gateway without central's address in `link.json` does not upload, and central says so. Stored
 secrets travel in their encrypted form.
 
