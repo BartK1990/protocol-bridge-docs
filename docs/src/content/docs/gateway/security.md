@@ -2,7 +2,7 @@
 title: Security and NIS2
 description: How a Protocol Bridge gateway connects from the OT network to central from the inside out, and which NIS2 measures it supports.
 sidebar:
-  order: 5
+  order: 6
 ---
 
 A gateway sits on the boundary between the OT network (devices, PLCs, local SCADA) and the rest
