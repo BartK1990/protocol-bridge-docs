@@ -17,6 +17,9 @@ connection to central's broker (TLS with its own client certificate) and publish
 endpoint as a Sparkplug B device. No inbound port is needed on the gateway; see
 [Security and NIS2](../security/) for the firewall rules and what protects the link.
 
+To read devices from the central host itself, without a separate gateway installation, turn on
+[central's local gateway](../local-gateway/): central enrolls and runs it for you.
+
 ## 1. Add the gateway in central
 
 1. Sign in to central as an Admin. (The sign-in page and central's **⋯** menu link this
