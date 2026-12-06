@@ -1,0 +1,93 @@
+---
+// A frame byte by byte: a colour-coded strip of the bytes, grouped by field, and a table of
+// the fields. Used by every protocol guide so frames look the same everywhere.
+//
+// <Frame caption="Read holding registers, request" fields={[
+//     { bytes: '00 01', name: 'Transaction id', value: '1', note: 'echoed in the response' },
+//     ...
+// ]} />
+interface Field {
+    bytes: string; // hex bytes separated by spaces, e.g. '00 01'
+    name: string;
+    value?: string; // decoded value
+    note?: string; // what it means
+    group?: string; // optional label over a run of fields, e.g. 'MBAP header' (set on its first field)
+}
+interface Props {
+    fields: Field[];
+    caption?: string;
+    table?: boolean; // default true
+}
+const { fields, caption, table = true } = Astro.props;
+const parsed = fields.map((f, i) => ({ ...f, list: f.bytes.trim().split(/\s+/), colour: i % 6 }));
+const total = parsed.reduce((n, f) => n + f.list.length, 0);
+let offset = 0;
+const rows = parsed.map((f) => {
+    const start = offset;
+    offset += f.list.length;
+    return { ...f, range: f.list.length === 1 ? `${start}` : `${start}–${offset - 1}` };
+});
+---
+
+<figure class="pb-frame not-content">
+    <div class="strip" role="img" aria-label={`${caption ?? 'Frame'}: ${parsed.map((f) => f.bytes).join(' ')}`}>
+        {parsed.map((f) => (
+            <div class={`field c${f.colour}`}>
+                {f.group && <span class="group">{f.group}</span>}
+                <span class="bytes">{f.list.map((b) => <code>{b.toUpperCase()}</code>)}</span>
+                <span class="name">{f.name}</span>
+            </div>
+        ))}
+    </div>
+    {caption && <figcaption>{caption} · {total} bytes</figcaption>}
+    {table && (
+        <table>
+            <thead><tr><th>Byte</th><th>Field</th><th>Hex</th><th>Value</th><th>Meaning</th></tr></thead>
+            <tbody>
+                {rows.map((f) => (
+                    <tr>
+                        <td class="num">{f.range}</td>
+                        <td><span class={`dot c${f.colour}`} aria-hidden="true"></span>{f.name}</td>
+                        <td><code>{f.list.map((b) => b.toUpperCase()).join(' ')}</code></td>
+                        <td>{f.value}</td>
+                        <td>{f.note}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    )}
+</figure>
+
+<style>
+    .pb-frame { margin: 1.5rem 0; }
+    .strip { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 1.1rem; }
+    .field {
+        position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        padding: 6px 8px 4px; border-radius: 6px; border-top: 3px solid var(--c); background: var(--bg);
+    }
+    .bytes { display: flex; gap: 4px; }
+    .bytes code {
+        font-family: var(--sl-font-mono); font-size: .95rem; font-weight: 600;
+        color: var(--sl-color-white); background: none; padding: 0;
+    }
+    .name { font-size: .72rem; color: var(--sl-color-gray-2); white-space: nowrap; }
+    .group {
+        position: absolute; top: -1.2rem; left: 2px; font-size: .7rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: .04em; color: var(--sl-color-gray-3); white-space: nowrap;
+    }
+    figcaption { margin-top: .5rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+    table { margin-top: .75rem; width: 100%; border-collapse: collapse; font-size: var(--sl-text-sm); }
+    th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--sl-color-hairline); vertical-align: top; }
+    th { color: var(--sl-color-gray-2); font-weight: 600; }
+    td code { font-family: var(--sl-font-mono); white-space: nowrap; }
+    .num { font-variant-numeric: tabular-nums; color: var(--sl-color-gray-3); white-space: nowrap; }
+    .dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); margin-right: .45rem; }
+
+    /* Six field colours, readable on both themes; the amber matches the brand. */
+    .c0 { --c: #f2a33a; --bg: rgb(242 163 58 / .14); }
+    .c1 { --c: #3d8bfd; --bg: rgb(61 139 253 / .13); }
+    .c2 { --c: #20b27a; --bg: rgb(32 178 122 / .13); }
+    .c3 { --c: #b073e8; --bg: rgb(176 115 232 / .13); }
+    .c4 { --c: #e5596b; --bg: rgb(229 89 107 / .13); }
+    .c5 { --c: #14a7bd; --bg: rgb(20 167 189 / .13); }
+</style>

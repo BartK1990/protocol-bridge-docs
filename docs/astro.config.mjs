@@ -21,6 +21,7 @@ export default defineConfig({
             social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/BartK1990/protocol-bridge-docs' }],
             sidebar: [
                 { label: '← Protocol Bridge website', link: `${site}${siteBase}/`, attrs: { target: '_self' } },
+                { label: 'Protocol guides', link: `${site}${siteBase}/learn/`, attrs: { target: '_self' } },
                 {
                     label: 'Start here',
                     items: [

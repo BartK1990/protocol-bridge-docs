@@ -1,0 +1,25 @@
+---
+// Starlight's page title plus the article byline: author, date and reading time.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+
+const { entry, lang } = Astro.locals.starlightRoute;
+const { author, published, updated } = entry.data;
+const words = (entry.body ?? '').replace(/<[^>]+>|import .*$/gm, ' ').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 200));
+const fmt = (d: Date) => d.toLocaleDateString(lang, { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<Default />
+{published && (
+    <p class="byline">
+        By <span class="author">{author}</span>{' · '}
+        <time datetime={published.toISOString().slice(0, 10)}>{fmt(published)}</time>
+        {updated && <>{' · updated '}<time datetime={updated.toISOString().slice(0, 10)}>{fmt(updated)}</time></>}
+        {` · ${minutes} min read`}
+    </p>
+)}
+
+<style>
+    .byline { margin-top: .5rem; color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
+    .author { color: var(--sl-color-white); font-weight: 600; }
+</style>

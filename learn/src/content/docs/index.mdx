@@ -1,0 +1,36 @@
+---
+title: Protocol Guides
+description: How industrial communication protocols work, explained by an automation engineer. Data models, frames byte by byte, real examples and the things manuals leave out.
+template: splash
+hero:
+  tagline: How industrial protocols really work. Data models, frames byte by byte, worked examples and the things the manuals leave out.
+  actions:
+    - text: Start with Modbus
+      link: modbus/overview/
+      icon: right-arrow
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Each guide covers one protocol in a few short articles. It starts with the problem the protocol
+solves and where you meet it, then explains its data model, and then takes real frames apart byte by byte.
+It ends with what tends to go wrong in the field. You don't need any particular tool to follow
+them. Where it helps, a guide shows how to watch the same thing happen with the free
+[Protocol Bridge tester](../docs/tester/quick-start/).
+
+## Guides
+
+<CardGrid>
+    <LinkCard title="Modbus" description="Coils and registers, the 40001 convention, RTU and TCP frames byte by byte, exceptions and byte order." href="modbus/overview/" />
+</CardGrid>
+
+## Coming next
+
+<CardGrid>
+    <Card title="IEC 60870-5-104" icon="seti:clock">APCI and ASDU, I, S and U frames, type identifications, cause of transmission and time tags.</Card>
+    <Card title="DNP3" icon="seti:pipeline">Objects and variations, classes and events, unsolicited responses and link-layer framing.</Card>
+    <Card title="Siemens S7" icon="seti:db">ISO-on-TCP, COTP and S7comm, rack and slot, data blocks and optimized access.</Card>
+    <Card title="OPC UA" icon="seti:config">Address space and nodes, sessions and subscriptions, security modes and certificates.</Card>
+    <Card title="MQTT" icon="seti:json">Topics and wildcards, QoS levels, retained messages and payload conventions.</Card>
+    <Card title="IEC 61850" icon="seti:folder">Logical nodes, data objects, MMS reads and reports, GOOSE.</Card>
+</CardGrid>

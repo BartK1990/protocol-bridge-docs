@@ -1,0 +1,275 @@
+---
+title: 'Modbus frames byte by byte: TCP, RTU and exceptions'
+description: The Modbus PDU, the MBAP header of Modbus TCP and the RTU frame with its CRC, taken apart byte by byte, with worked examples for reading and writing registers and coils and for exception responses.
+published: 2026-12-06
+sidebar:
+  label: Frames
+  order: 3
+---
+
+import Frame from '../../../components/Frame.astro';
+
+Every Modbus message has the same core, the **PDU**: one byte of **function code** followed by
+the function's data. The transport wraps it into an **ADU** (application data unit): Modbus TCP
+puts a 7-byte header in front, and Modbus RTU puts a unit address in front and a CRC behind.
+
+```
+Modbus TCP ADU:  [ MBAP header (7) ][ function code (1) | data (0..252) ]
+Modbus RTU ADU:  [ unit (1) ][ function code (1) | data (0..252) ][ CRC (2) ]
+                             └──────────────── PDU (max 253) ─────┘
+```
+
+All numbers in the PDU and in the MBAP header are **big-endian** (high byte first). The RTU CRC is
+the one exception: it is sent **low byte first**.
+
+## Function codes
+
+| Code | Hex | Function | Request data | Response data |
+|---|---|---|---|---|
+| 1 | `01` | Read Coils | start, quantity (1–2000) | byte count, bits |
+| 2 | `02` | Read Discrete Inputs | start, quantity (1–2000) | byte count, bits |
+| 3 | `03` | Read Holding Registers | start, quantity (1–125) | byte count, registers |
+| 4 | `04` | Read Input Registers | start, quantity (1–125) | byte count, registers |
+| 5 | `05` | Write Single Coil | address, `FF00` on / `0000` off | echo of the request |
+| 6 | `06` | Write Single Register | address, value | echo of the request |
+| 15 | `0F` | Write Multiple Coils | start, quantity (1–1968), byte count, bits | start, quantity |
+| 16 | `10` | Write Multiple Registers | start, quantity (1–123), byte count, registers | start, quantity |
+| 22 | `16` | Mask Write Register | address, AND mask, OR mask | echo of the request |
+| 23 | `17` | Read/Write Multiple Registers | read start and quantity, write start, quantity, values | byte count, registers |
+| 43 / 14 | `2B` / `0E` | Read Device Identification | object id | vendor, product code, revision… |
+
+Functions 1–6, 15 and 16 cover nearly everything you will see in practice. Some functions, such as
+8 *Diagnostics* and 7 *Read Exception Status*, exist only on serial lines. Codes 65–72 and
+100–110 are reserved for vendor-specific functions.
+
+## The MBAP header (Modbus TCP)
+
+Modbus TCP adds a 7-byte **MBAP** header (Modbus Application Protocol header) and drops the
+unit address and CRC of RTU. TCP already makes sure that the bytes arrive intact and in order.
+
+| Field | Bytes | Meaning |
+|---|---|---|
+| Transaction id | 2 | chosen by the client, copied into the response. It matches responses to requests when several are in flight |
+| Protocol id | 2 | always `0000` for Modbus |
+| Length | 2 | number of bytes that follow: unit id + PDU |
+| Unit id | 1 | the server behind a gateway (the RTU address); for a device addressed directly, often `1` or `255` (`FF`) |
+
+## Reading holding registers (FC 03)
+
+Read 3 holding registers starting at register 40108 (address 107 = `0x006B`) from unit 17:
+
+<Frame
+    caption="Modbus TCP request: read holding registers"
+    fields={[
+        { bytes: '00 01', name: 'Transaction id', value: '1', note: 'chosen by the client', group: 'MBAP header' },
+        { bytes: '00 00', name: 'Protocol id', value: '0', note: 'Modbus' },
+        { bytes: '00 06', name: 'Length', value: '6', note: 'unit id + 5 PDU bytes' },
+        { bytes: '11', name: 'Unit id', value: '17', note: 'the device behind a gateway' },
+        { bytes: '03', name: 'Function', value: '3', note: 'Read Holding Registers', group: 'PDU' },
+        { bytes: '00 6B', name: 'Start address', value: '107', note: 'register 40108' },
+        { bytes: '00 03', name: 'Quantity', value: '3', note: 'registers 40108–40110' },
+    ]}
+/>
+
+The device answers with the same transaction id, a byte count (2 per register) and the values:
+
+<Frame
+    caption="Modbus TCP response: three registers"
+    fields={[
+        { bytes: '00 01', name: 'Transaction id', value: '1', note: 'same as the request', group: 'MBAP header' },
+        { bytes: '00 00', name: 'Protocol id', value: '0' },
+        { bytes: '00 09', name: 'Length', value: '9', note: 'unit id + 8 PDU bytes' },
+        { bytes: '11', name: 'Unit id', value: '17' },
+        { bytes: '03', name: 'Function', value: '3', note: 'no error (high bit clear)', group: 'PDU' },
+        { bytes: '06', name: 'Byte count', value: '6', note: '3 registers × 2 bytes' },
+        { bytes: '02 2B', name: '40108', value: '555' },
+        { bytes: '00 00', name: '40109', value: '0' },
+        { bytes: '00 64', name: '40110', value: '100' },
+    ]}
+/>
+
+Note that the response does **not** repeat the start address. A client knows which registers the
+values belong to only because it remembers the request. With Modbus TCP it finds the request by
+the transaction id. A response without a matching request can't be decoded.
+
+FC 04 (input registers) looks exactly the same, with function code `04`.
+
+## The same request on Modbus RTU
+
+On a serial line, there is no MBAP header. The frame starts with the unit address (1–247) and ends
+with a **CRC-16**:
+
+<Frame
+    caption="Modbus RTU request: read holding registers"
+    fields={[
+        { bytes: '11', name: 'Unit address', value: '17' },
+        { bytes: '03', name: 'Function', value: '3', note: 'Read Holding Registers', group: 'PDU' },
+        { bytes: '00 6B', name: 'Start address', value: '107', note: 'register 40108' },
+        { bytes: '00 03', name: 'Quantity', value: '3' },
+        { bytes: '76 87', name: 'CRC', value: '0x8776', note: 'low byte first' },
+    ]}
+/>
+
+<Frame
+    caption="Modbus RTU response"
+    fields={[
+        { bytes: '11', name: 'Unit address', value: '17' },
+        { bytes: '03', name: 'Function', value: '3', group: 'PDU' },
+        { bytes: '06', name: 'Byte count', value: '6' },
+        { bytes: '02 2B', name: '40108', value: '555' },
+        { bytes: '00 00', name: '40109', value: '0' },
+        { bytes: '00 64', name: '40110', value: '100' },
+        { bytes: 'C8 BA', name: 'CRC', value: '0xBAC8', note: 'low byte first' },
+    ]}
+/>
+
+### How RTU frames are delimited
+
+RTU has no start or end byte and no length field. A frame ends when the line goes **silent**
+for at least 3.5 character times (t3.5). Inside a frame, the gap between two characters must not
+exceed 1.5 character times. At 9600 baud with 11 bits per character (start, 8 data, parity,
+stop), one character takes about 1.15 ms, so t3.5 is about 4 ms. Above 19200 baud the
+specification fixes t3.5 at 1.75 ms and t1.5 at 0.75 ms.
+
+This is why USB-to-RS-485 adapters with large buffers and operating systems with coarse timers
+sometimes break RTU: the gaps get stretched or compressed.
+
+Other serial rules:
+
+- **Unit addresses** are 1–247. Address `0` is **broadcast**: every server executes the write and
+  none answers. 248–255 are reserved.
+- **Character format**: 8 data bits, even parity and 1 stop bit (`8E1`) is the specification's
+  default. Without parity, 2 stop bits should be used (`8N2`), but many devices use `8N1`. All
+  devices on a bus must agree, and so must the baud rate.
+- **One request at a time**: a client waits for the answer, or a timeout, before sending the
+  next request. There is no transaction id.
+
+### The CRC
+
+The CRC-16 used by Modbus is computed over all bytes from the unit address to the end of the PDU:
+start with `0xFFFF`, and for each byte XOR it into the low byte, then shift right 8 times, XOR'ing
+with `0xA001` whenever the bit shifted out was 1. The result is sent **low byte first**.
+
+```python
+def modbus_crc(frame: bytes) -> bytes:
+    crc = 0xFFFF
+    for byte in frame:
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc >> 1) ^ 0xA001 if crc & 1 else crc >> 1
+    return crc.to_bytes(2, 'little')
+
+modbus_crc(bytes.fromhex('11 03 00 6B 00 03')).hex(' ')   # '76 87'
+```
+
+## Reading coils (FC 01)
+
+Bits are packed eight per byte, **the first bit in the least significant position**. Read 10 coils
+starting at coil 1 (address 0):
+
+<Frame
+    caption="PDU of the request (Modbus TCP header omitted)"
+    fields={[
+        { bytes: '01', name: 'Function', value: '1', note: 'Read Coils' },
+        { bytes: '00 00', name: 'Start address', value: '0', note: 'coil 1' },
+        { bytes: '00 0A', name: 'Quantity', value: '10', note: 'coils 1–10' },
+    ]}
+/>
+
+<Frame
+    caption="PDU of the response"
+    fields={[
+        { bytes: '01', name: 'Function', value: '1' },
+        { bytes: '02', name: 'Byte count', value: '2', note: '10 bits need 2 bytes' },
+        { bytes: '4D', name: 'Coils 1–8', value: '0100 1101', note: 'coil 1 = bit 0 = 1, coil 2 = 0, coil 3 = 1, coil 4 = 1, coil 7 = 1' },
+        { bytes: '01', name: 'Coils 9–10', value: '0000 0001', note: 'coil 9 = 1, coil 10 = 0; unused bits are 0' },
+    ]}
+/>
+
+Read the byte from right to left: `0x4D` = `0100 1101`. The rightmost bit is coil 1.
+
+## Writing
+
+### A single coil (FC 05)
+
+Switch coil 173 (address 172 = `0x00AC`) on. "On" is `FF00` and "off" is `0000`; any other
+value is rejected with *exception 03*.
+
+<Frame
+    caption="PDU of the request; the response is an exact echo"
+    fields={[
+        { bytes: '05', name: 'Function', value: '5', note: 'Write Single Coil' },
+        { bytes: '00 AC', name: 'Address', value: '172', note: 'coil 173' },
+        { bytes: 'FF 00', name: 'Value', value: 'ON', note: '0000 = OFF' },
+    ]}
+/>
+
+### Several registers (FC 16)
+
+Write `10` and `258` to holding registers 40002 and 40003 (addresses 1 and 2). This is also how
+a 32-bit value or a float is written, because both halves have to change in one request:
+
+<Frame
+    caption="PDU of the request"
+    fields={[
+        { bytes: '10', name: 'Function', value: '16', note: 'Write Multiple Registers' },
+        { bytes: '00 01', name: 'Start address', value: '1', note: 'register 40002' },
+        { bytes: '00 02', name: 'Quantity', value: '2' },
+        { bytes: '04', name: 'Byte count', value: '4', note: '2 × quantity' },
+        { bytes: '00 0A', name: '40002', value: '10' },
+        { bytes: '01 02', name: '40003', value: '258' },
+    ]}
+/>
+
+<Frame
+    caption="PDU of the response: start and quantity, no values"
+    fields={[
+        { bytes: '10', name: 'Function', value: '16' },
+        { bytes: '00 01', name: 'Start address', value: '1' },
+        { bytes: '00 02', name: 'Quantity', value: '2', note: 'registers written' },
+    ]}
+/>
+
+FC 06 (*Write Single Register*) has the same layout as FC 05, with any 16-bit value. Some devices
+accept only FC 06, others only FC 16. The register map or a test tells you which.
+
+## Exception responses
+
+When a server receives a request it cannot carry out, it answers with the function code **plus
+`0x80`** and one byte of **exception code**. A request for registers the device does not have:
+
+<Frame
+    caption="Modbus TCP exception response"
+    fields={[
+        { bytes: '00 01', name: 'Transaction id', value: '1', group: 'MBAP header' },
+        { bytes: '00 00', name: 'Protocol id', value: '0' },
+        { bytes: '00 03', name: 'Length', value: '3' },
+        { bytes: '11', name: 'Unit id', value: '17' },
+        { bytes: '83', name: 'Function', value: '0x80 + 3', note: 'error on Read Holding Registers', group: 'PDU' },
+        { bytes: '02', name: 'Exception code', value: '2', note: 'Illegal Data Address' },
+    ]}
+/>
+
+| Code | Name | What it usually means |
+|---|---|---|
+| `01` | Illegal Function | the device does not support this function. Often it means the wrong table, such as holding instead of input registers |
+| `02` | Illegal Data Address | the start address, or one of the addresses in the range, does not exist. Often a gap inside a block read, or an off-by-one |
+| `03` | Illegal Data Value | the quantity is out of range (too many registers), or a value is not allowed (a coil value other than `FF00`/`0000`) |
+| `04` | Server Device Failure | the device failed while executing the request |
+| `05` | Acknowledge | accepted, but it will take long (programming commands) |
+| `06` | Server Device Busy | try again later |
+| `08` | Memory Parity Error | file record functions only |
+| `0A` | Gateway Path Unavailable | the gateway has no route to this unit id |
+| `0B` | Gateway Target Device Failed to Respond | the gateway sent the request on, but the serial device did not answer |
+
+An exception is good news compared with silence: the device is reachable, speaks Modbus and tells
+you what is wrong. **No response at all** usually means a wrong unit id, a wrong serial setting,
+an RTU device without a gateway, or a firewall.
+
+:::tip[Try it]
+The tester's frame trace decodes every Modbus TCP request and response like the tables above:
+transaction id, unit id, function and address range, and each register's value. Click a field to
+highlight its bytes. See [Troubleshoot](../../../docs/tester/troubleshoot/).
+:::
+
+**Next:** [Modbus in practice](../in-practice/): polling, limits, gateways and troubleshooting.

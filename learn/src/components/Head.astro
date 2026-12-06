@@ -1,0 +1,28 @@
+---
+// Starlight's head plus article metadata for search engines and link previews.
+import Default from '@astrojs/starlight/components/Head.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const { title, description, author, published, updated } = entry.data;
+const jsonLd = published && {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: title,
+    description,
+    author: { '@type': 'Person', name: author },
+    datePublished: published.toISOString().slice(0, 10),
+    dateModified: (updated ?? published).toISOString().slice(0, 10),
+    url: Astro.url.href,
+};
+---
+
+<Default />
+{published && (
+    <>
+        <meta name="author" content={author} />
+        <meta property="article:author" content={author} />
+        <meta property="article:published_time" content={published.toISOString()} />
+        {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
+        <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    </>
+)}

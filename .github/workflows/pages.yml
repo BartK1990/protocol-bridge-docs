@@ -34,13 +34,24 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: docs/package-lock.json
+          cache-dependency-path: |
+            docs/package-lock.json
+            learn/package-lock.json
       - name: Build the documentation into site/docs
         working-directory: docs
         run: |
           npm ci
           npm run build
           cp -r dist ../site/docs
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}
+      - name: Build the protocol guides into site/learn
+        working-directory: learn
+        run: |
+          npm ci
+          npm run build
+          cp -r dist ../site/learn
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}

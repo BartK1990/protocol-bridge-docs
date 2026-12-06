@@ -12,6 +12,8 @@ Source of the public Protocol Bridge website, published with GitHub Pages.
   and on a custom domain.
 - The documentation (`/docs/`, linked from the main menu) is an [Astro Starlight](https://starlight.astro.build)
   project in `docs/`. The Pages workflow builds it into `site/docs/`.
+- The protocol guides (`/learn/`, *Learn* in the main menu) are a second Starlight project in `learn/`: articles
+  that explain how each protocol works. The Pages workflow builds them into `site/learn/`.
 
 ```
 site/
@@ -23,6 +25,11 @@ docs/                        Starlight documentation
   astro.config.mjs           title, sidebar, base path (SITE_BASE + /docs)
   src/content/docs/          the pages (Markdown): concepts, tester/*, gateway/*
   src/styles/brand.css       brand colours
+learn/                       Starlight protocol guides (articles)
+  astro.config.mjs           title, sidebar (a group per protocol), base path (SITE_BASE + /learn)
+  src/content/docs/<proto>/  the articles of one protocol: overview, data model, frames, in practice
+  src/components/Frame.astro a frame byte by byte (colour-coded bytes and a field table)
+  src/components/PageTitle.astro, Head.astro   the byline and article metadata
 scripts/release-partial.sh   writes partials/release.html from the latest GitHub release
 .github/workflows/pages.yml  publishes site/ to GitHub Pages
 ```
@@ -50,6 +57,21 @@ cd site && python3 -m http.server 8000       # http://localhost:8000/docs/
 
 Add a page by creating a Markdown file in `docs/src/content/docs/tester/` or `.../gateway/`; the
 sidebar lists it by itself (`sidebar.order` in the front matter sets the position).
+
+## Protocol guides
+
+Preview with `cd learn && npm install && npm run dev` (http://localhost:4321/protocol-bridge-docs/learn/).
+
+- A protocol is a folder under `learn/src/content/docs/` and a sidebar group in `learn/astro.config.mjs`;
+  move its card on the hub (`index.mdx`) from *Coming next* to *Guides*.
+- Every article has `published: YYYY-MM-DD` in its front matter, which shows the byline (author, date,
+  reading time) and adds article metadata for search engines. Set `updated:` after a substantive change.
+  `author:` defaults to Bartosz Kuriata.
+- Frames use the `Frame` component (see `modbus/frames.mdx`), so all protocols look the same.
+- Write in your own words, with your own examples and captures: cite standards by name, but don't
+  copy their text or figures. Link to the user documentation (`../../../docs/...`) for how to do
+  something in Protocol Bridge, under a *Try it* aside.
+- `draft: true` in the front matter keeps an article out of the published site.
 
 ## Protocol lists
 
