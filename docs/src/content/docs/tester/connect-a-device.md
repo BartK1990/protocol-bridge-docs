@@ -24,9 +24,13 @@ and on the **Overview**. If it stays *connecting*, use **Test connection** in th
 | Host | `192.168.1.50` | the meter or the Modbus TCP gateway |
 | Port | `502` | |
 | Unit id | `1` | |
-| Points to poll | `HR:40001:f32, HR:40003, IR:30001:u32, CO:1, DI:10001` | separated by commas |
 | Poll interval (ms) | `1000` | |
 | Byte order of multi-register values | `ABCD` | `CDAB`, `BADC` or `DCBA` if 32- and 64-bit values look wrong |
+
+Then add the values to read on the endpoint's **Points** tab with **Add point**, one address per
+point (`HR:40001:f32`, `HR:40003`, `IR:30001:u32`, `CO:1`, `DI:10001`), or import them from a CSV
+file: see [Import and export points](../import-export-points/). An endpoint reads exactly the
+points in that table; with none, it reads nothing.
 
 Address prefixes: `HR` holding register, `IR` input register, `CO` coil, `DI` discrete input.
 The optional suffix sets the register type: `u16` (default), `i16`, `u32`, `i32`, `f32`, and the
@@ -49,10 +53,10 @@ in the CPU properties and switch off *optimized block access* for the data block
 | Host | `192.168.0.10` | the CPU or its communication processor |
 | Port | `102` | |
 | Rack / Slot | `0` / `1` | S7-300: slot `2` |
-| Addresses to poll | `DB1.DBD0:REAL, DB1.DBD4:DINT, DB1.DBX8.0, DB1.DBW10:INT` | |
 | Poll interval (ms) | `1000` | |
 
-Besides the polled addresses, the point `CPU.Run` shows the CPU state.
+Add the addresses to read on the **Points** tab (`DB1.DBD0:REAL`, `DB1.DBD4:DINT`, `DB1.DBX8.0`,
+`DB1.DBW10:INT`). Besides those, the point `CPU.Run` shows the CPU state.
 
 ## OPC UA server
 
@@ -62,12 +66,12 @@ Besides the polled addresses, the point `CPU.Run` shows the CPU state.
 | Security policy / mode | `Basic256Sha256` / `SignAndEncrypt` | `None` for a quick test |
 | User name / Password | | empty: anonymous |
 | Browse for variables | on | finds the server's variables by itself |
-| Nodes | `ns=2;s=Pump1.Speed` | extra node ids to subscribe to |
 
 With **Browse for variables** on, you do not have to type addresses: Protocol Bridge browses the
 server from **Browse root** (`i=85`, the Objects folder) and subscribes to what it finds. To see the
 server first and pick variables or folders yourself, use the endpoint's **Browse server** tab:
-see [Browse a server](../browse-a-server/).
+see [Browse a server](../browse-a-server/). A node the browse does not reach (`ns=2;s=Pump1.Speed`)
+is added on the **Points** tab.
 
 With a secured policy, the server has to trust Protocol Bridge and Protocol Bridge has to trust the
 server. The first connection is usually rejected; open **Certificates**, find the server's
@@ -88,11 +92,10 @@ server without data callbacks, **Read** mode.
 | Setting | Example | Notes |
 |---|---|---|
 | Server (ProgID or CLSID) | `Matrikon.OPC.Simulation.1` | filled in by **Find servers…** |
-| Items | `Random.Int4` | item IDs to read; or pick them on the **Browse server** tab |
 | Collect values by | `Subscription` | the server sends changes; `Read` polls every update rate |
 | Update rate (ms) | `1000` | |
 
-An OPC DA endpoint reads only what you choose: the items in **Items** and the folders it
+An OPC DA endpoint reads only what you choose: the items on its **Points** tab and the folders it
 **follows**. Open the **Browse server** tab, check items or whole folders, and tick **Follow this
 folder** where new items should be read by themselves: see [Browse a server](../browse-a-server/).
 
@@ -102,10 +105,10 @@ folder** where new items should be read by themselves: see [Browse a server](../
 |---|---|---|
 | Host | `192.168.10.21` | the protection relay, bay controller or meter |
 | Port | `102` | |
-| Points to read | `IED1LD0/MMXU1.TotW[MX], IED1CTRL/XCBR1.Pos[CO]` | or use **Detect points** |
 | Mode | `Reports` | values from the IED's reports; `Poll` to read every point each interval |
 
-Reports, commands, point detection and the connection settings are explained in
+Add points (`IED1LD0/MMXU1.TotW[MX]`, `IED1CTRL/XCBR1.Pos[CO]`) on the **Points** tab, or let
+**Detect points** find them. Reports, commands, point detection and the connection settings are explained in
 [Connect an IEC 61850 IED](../iec61850/).
 
 ## DNP3 outstation (RTU, IED)
@@ -137,9 +140,9 @@ its buffer.
 | Host | `192.168.1.20` | the Ethernet module or the controller's built-in port |
 | Port | `44818` | |
 | Route path | `1,0` | backplane, slot of the controller; CompactLogix: `1,0` |
-| Points to read | `Line1_Speed, Motors[3].Current, Program:MainProgram.Count` | or use **Detect points** |
 
-Route paths, tag addresses, writing and point detection are explained in
+Add tags (`Line1_Speed`, `Motors[3].Current`, `Program:MainProgram.Count`) on the **Points** tab,
+or let **Detect points** find them. Route paths, tag addresses, writing and point detection are explained in
 [Connect an Allen-Bradley Logix controller](../ethernet-ip/).
 
 ## MQTT broker with JSON values
