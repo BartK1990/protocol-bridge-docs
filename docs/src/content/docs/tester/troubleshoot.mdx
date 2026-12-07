@@ -51,8 +51,8 @@ When a device does not answer, or a value or command does not arrive, open the e
 Every TCP protocol has the TCP part of the check; **IEC 60870-5-104**, **Modbus TCP**,
 **Siemens S7**, **DNP3**, **OPC UA** and **OPC XML-DA** also have their protocol steps and the
 frame trace. **MQTT** has its protocol steps (TLS, connect, subscribe, listen) without a
-frame trace, see [MQTT](../mqtt/#connection-check). **IEC 104 server** endpoints have the frame
-trace too, see [Server endpoints](#server-endpoints).
+frame trace, see [MQTT](../mqtt/#connection-check). **IEC 104 server** and **Modbus server**
+endpoints have the frame trace too, see [Server endpoints](#server-endpoints).
 
 ## Connection check
 
@@ -383,6 +383,26 @@ server does not have (COT 46), used an IOA that no point of this server has (COT
 it does not support (COT 44), or a command that this server refused, with the usual reasons (no
 mapping forwards commands to the point, the source device refused it, or it did not answer in
 time).
+
+When Protocol Bridge is a **Modbus server** (slave) for a SCADA or an HMI, over Modbus TCP or Modbus
+RTU over TCP, the trace works the same way: every connected master on a connection of its own,
+a master turned away at **Max connections** as a connection that closes right away. The
+master's requests are the received frames and Protocol Bridge's responses the sent ones; a response
+shows the addresses of the request it answers.
+
+The hints explain the exceptions Protocol Bridge answers with, once per exception, function and
+register range, however often the master repeats its poll:
+
+| Exception | What the master did, and where to look |
+|---|---|
+| 01 illegal function | wrote although **Writes from masters** is *reject*, or used a function this server does not support (it answers FC 1 to 6, 15 and 16) |
+| 02 illegal data address | read or wrote registers where no point is published while **Registers without a point** is *exception*, or wrote only part of a 32- or 64-bit point |
+| 03 illegal data value | asked for 0, or more than 125 registers or 2000 coils/inputs, in one request |
+| 04 server device failure | read a point with invalid quality while **Points with invalid quality** is *exception*, or wrote a point whose mapping refused the write or did not answer in time |
+| 0B gateway target failed to respond | addressed another unit id than **Unit id**, or wrote a point whose source did not answer within **Write answer timeout** |
+
+With Modbus RTU over TCP, Protocol Bridge does not answer a request for another unit id at all, as
+a device on a serial line would; the hint says so.
 
 ## AI report
 
