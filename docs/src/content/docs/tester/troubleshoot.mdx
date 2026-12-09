@@ -428,6 +428,14 @@ device clock offset), the trace itself, the latest values and a short glossary o
 terms that appear. Record numbers are the trace's own, so when the assistant answers "see #412",
 you find that frame here.
 
+The settings are listed the way the endpoint's form shows them, one table per section (for
+example *DNP3 settings* and *Advanced*). Each setting comes with its value, its default, the
+values it accepts (the choices or the range) and a description of what it does, and a setting
+that has no effect with the others as they are (such as *Unsolicited class 2* while unsolicited
+reporting is off) is marked *not in effect*. That lets the assistant propose a setting change,
+and the report asks it to name the change by section and setting with a value the setting
+accepts, so you find it in the endpoint's form as written.
+
 - **Size**: about 10,000, 30,000 (default) or 100,000 tokens, so the report fits the assistant.
   Repetitive frames are collapsed into one line (`#130–#470 341 records, all without findings:
   …`), frames near a finding stay in full, and the oldest uneventful frames are left out first.
