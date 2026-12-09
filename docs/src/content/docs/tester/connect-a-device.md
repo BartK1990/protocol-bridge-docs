@@ -118,7 +118,7 @@ Add points (`IED1LD0/MMXU1.TotW[MX]`, `IED1CTRL/XCBR1.Pos[CO]`) on the **Points*
 | Host | `192.168.1.30` | the RTU, IED or DNP3 gateway |
 | Port | `20000` | |
 | Master link address / Outstation link address | `1` / `1024` | as configured in the outstation |
-| Enable unsolicited reporting | on | the outstation sends class 1, 2 and 3 events by itself |
+| Enable unsolicited reporting | on | the outstation sends events by itself, for the classes ticked under it (class 1, 2 and 3 by default) |
 | Class 1 / 2 / 3 event poll interval (ms) | `1000` / `10000` / `60000` | `0`: disabled |
 | Integrity poll interval (s) | `3600` | reads every value again (class 0); `0`: only after connecting and after an event buffer overflow |
 
@@ -130,8 +130,18 @@ so they also catch events of an outstation that reports unsolicited only for som
 all three intervals at `0` and unsolicited reporting off, events are read when the outstation
 says it has some.
 
+With unsolicited reporting for only some classes, the other classes are read as soon as the
+outstation says it has events in them.
+
 Protocol Bridge confirms every unsolicited response, so the outstation removes those events from
 its buffer.
+
+When the outstation asks for the time, **Sync the outstation's clock** sets it with the
+**Time sync procedure**: *LAN* for an ordinary network, *non-LAN* for a serial converter or a
+slow link, where the outstation's clock is corrected by the measured delay. The **Advanced**
+section holds the timeouts, what the integrity poll reads (class 1, 2, 3 and 0, or class 0
+only), the largest fragment accepted and the other link and startup settings; the defaults suit
+most outstations.
 
 ## Allen-Bradley Logix controller (EtherNet/IP)
 
