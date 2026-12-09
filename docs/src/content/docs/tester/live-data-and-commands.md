@@ -41,7 +41,8 @@ the protocol gets its data:
 
 Only polling endpoints show a poll interval and cycle time, and only their values turn
 **stale**. An MQTT endpoint can mark a point not topical after a time without messages
-(**Stale after**, see [MQTT](../mqtt/#message-layout)). Server endpoints have no health strip.
+(**Stale after**, see [MQTT](../mqtt/#message-layout)). Server endpoints have no health strip;
+their Troubleshoot tab shows the [clients connected to them](../troubleshoot/#connected-clients).
 
 ## The points table
 

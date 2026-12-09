@@ -52,7 +52,8 @@ Every TCP protocol has the TCP part of the check; **IEC 60870-5-104**, **Modbus 
 **Siemens S7**, **DNP3**, **OPC UA** and **OPC XML-DA** also have their protocol steps and the
 frame trace. **MQTT** has its protocol steps (TLS, connect, subscribe, listen) without a
 frame trace, see [MQTT](../mqtt/#connection-check). **IEC 104 server** endpoints have the frame
-trace too, see [Server endpoints](#server-endpoints).
+trace too, and the **IEC 104**, **Modbus**, **DNP3** and **OPC UA** server endpoints show the
+clients connected to them, see [Server endpoints](#server-endpoints).
 
 ## Connection check
 
@@ -372,6 +373,31 @@ after one hour. It is kept while the endpoint reconnects or is stopped and start
 on the computer that runs the endpoint: it is never sent to central.
 
 ## Server endpoints
+
+### Connected clients
+
+At the top of the Troubleshoot tab of a server endpoint, three cards say whether the SCADA or other
+clients are connected, without starting a trace:
+
+| Card | What it says |
+|---|---|
+| Clients | how many clients are connected now (*2 connected*, *None connected*), with the endpoint's status line (*Listening on 0.0.0.0:2404, …*). A stopped endpoint shows *Not running*. |
+| Connected longest | the address of the client connected longest, how long it has been connected and since when. |
+| Newest | the address of the client that connected last, and how long ago. |
+
+Below them, a table lists every connected client with its address and port, when it connected and
+for how long. For an **OPC UA** server the table also shows what each client calls its session, the
+user it signed in as and its application. The list refreshes every 2 seconds while the tab is open,
+and at once when a client connects or disconnects.
+
+| Server | What counts as a client |
+|---|---|
+| IEC 104 (controlled station) | every open TCP connection |
+| Modbus TCP and Modbus RTU over TCP | every open TCP connection |
+| DNP3 (outstation) | the connected master; an outstation serves one master at a time, so it shows at most one |
+| OPC UA | every activated session |
+
+### Frames of a server
 
 When Protocol Bridge is the **IEC 104 server** (controlled station) for a SCADA, the trace shows every
 connected SCADA client, each on a connection of its own; the **connection** filter picks one.
