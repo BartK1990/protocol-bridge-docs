@@ -22,6 +22,8 @@ import dnp3CheckLight from '../../../assets/screens/dnp3-check-light.webp';
 import dnp3CheckDark from '../../../assets/screens/dnp3-check-dark.webp';
 import dnp3TraceLight from '../../../assets/screens/dnp3-trace-light.webp';
 import dnp3TraceDark from '../../../assets/screens/dnp3-trace-dark.webp';
+import serverClientsLight from '../../../assets/screens/server-clients-light.webp';
+import serverClientsDark from '../../../assets/screens/server-clients-dark.webp';
 import opcuaCheckLight from '../../../assets/screens/opcua-check-light.webp';
 import opcuaCheckDark from '../../../assets/screens/opcua-check-dark.webp';
 import opcuaTraceLight from '../../../assets/screens/opcua-trace-light.webp';
@@ -378,6 +380,9 @@ on the computer that runs the endpoint: it is never sent to central.
 
 At the top of the Troubleshoot tab of a server endpoint, three cards say whether the SCADA or other
 clients are connected, without starting a trace:
+
+<Image src={serverClientsLight} alt="Clients of an IEC 104 server endpoint: 2 connected, the client connected longest and the newest with their addresses and times, and a table of both clients" class="dark:sl-hidden" />
+<Image src={serverClientsDark} alt="Clients of an IEC 104 server endpoint: 2 connected, the client connected longest and the newest with their addresses and times, and a table of both clients" class="light:sl-hidden" />
 
 | Card | What it says |
 |---|---|
