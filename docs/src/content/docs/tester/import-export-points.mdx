@@ -252,8 +252,10 @@ variables, ready to be fed by mappings.
 
 1. Open the OPC UA server endpoint (its **Address space** must be **From points**).
 2. Click **Import**, then **NodeSet2 (XML)…**, and choose the file (up to 32 MiB).
-3. Check the preview: the points to be added or changed, and **Left out** with the number of
-   nodes that are not points, by reason, with examples.
+3. Check the preview: the points to be added or changed, **Imported with changes** for the
+   variables whose address had to be changed, and **Left out** with the number of nodes that are
+   not points, by reason, with examples. A file with no variables (a file of types only, for
+   example) previews with nothing to add.
 4. Click **Apply**.
 
 Each variable becomes a point:
@@ -269,12 +271,19 @@ Each variable becomes a point:
 With **Folders from addresses** on (the default), clients see the same folders: the variable
 `Speed` in the folder `Plant/Line1/Pump1`, with the NodeId `ns=1;s=Plant/Line1/Pump1/Speed`.
 Objects of any type, a custom `PumpType` included, become folders. The NodeIds of the file are
-not kept: the server gives its variables NodeIds from their addresses.
+not kept: the server gives its variables NodeIds from their addresses. A file exported by
+another Protocol Bridge OPC UA server is the exception: its variables keep their addresses and
+NodeIds. When the file's top folder has the same name as this server's **Points folder**
+setting, that folder is not repeated in the addresses.
 
 **Left out**, and counted in the preview: methods, views, types and what they define, properties
 (such as *EngineeringUnits* and *EURange*), arrays, strings and structures, components of a
 variable, a second path to a variable already imported, nodes not reached from *Objects*, and
-objects with no variable below them. A `/` inside a name is replaced by `_`.
+objects with no variable below them. A `/` inside a name is replaced by `_`, and the variable is
+listed under **Imported with changes**.
+
+A server whose **Address space** is managed by an API client refuses the file: *A NodeSet2 file
+can only be imported into a server whose address space is From points.*
 
 An imported variable has no value until a mapping (or a client write) gives it one. Importing
 sends nothing to any device. The import is also available when editing a Central configuration
@@ -285,7 +294,8 @@ draft.
 **Export node IDs** on an OPC UA server endpoint offers **NodeSet2 (XML)** next to CSV and JSON:
 the server's folders and variables as the clients browse them, with their NodeIds, data types
 and write access, in a file named `<endpoint>.NodeSet2.xml`. Import it into another OPC UA server
-endpoint to give it the same structure.
+endpoint to give it the same structure. Point names are not carried over: the imported points
+are named after the last part of their address.
 
 ## Correct an invalid file
 
