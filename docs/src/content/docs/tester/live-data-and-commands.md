@@ -141,6 +141,17 @@ a read-only point is refused with the protocol's own answer (a Modbus exception,
 negative confirmation, a DNP3 refusal, OPC UA *BadNotWritable*) and is not forwarded by any
 mapping. An OPC UA server endpoint also shows the variable as not writable.
 
+### Tree view (OPC UA server)
+
+An OPC UA server endpoint shows **Table** and **Tree** above its points. **Tree** shows the
+address space as a client browses it: the points folder, its folders with the number of variables
+below them, and each variable with its name, type, OPC UA data type, NodeId (with a copy button),
+whether clients may write it, and its live value. A variable the configuration will give the
+server but that has no value yet (its source is stopped or has not sent it) shows *not published
+yet*. **Expand all**, **Collapse all** and the find box (path, NodeId or name) help in a large
+tree. Selecting a variable selects its row in the table. Your choice of view is kept in the
+browser.
+
 ### Find points
 
 The filter row right above the points narrows the table. Type in the **Find** box to find points

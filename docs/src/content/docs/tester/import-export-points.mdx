@@ -293,7 +293,9 @@ draft.
 
 **Export node IDs** on an OPC UA server endpoint offers **NodeSet2 (XML)** next to CSV and JSON:
 the server's folders and variables as the clients browse them, with their NodeIds, data types
-and write access, in a file named `<endpoint>.NodeSet2.xml`. Import it into another OPC UA server
+and write access, in a file named `<endpoint>.NodeSet2.xml`. Variables the configuration will
+give the server but that have no value yet are included; the CSV and JSON files mark them with
+`published` = `false`. Import it into another OPC UA server
 endpoint to give it the same structure. Point names are not carried over: the imported points
 are named after the last part of their address.
 
