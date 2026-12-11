@@ -1,6 +1,6 @@
 ---
 title: Browse a server
-description: Explore an OPC UA, OPC DA or OPC XML-DA server's address space as a tree, export it as CSV or JSON, and pick what the endpoint reads, one item, a range, a folder or everything.
+description: Explore an OPC UA, OPC DA or OPC XML-DA server's address space as a tree, export it as an OPC UA NodeSet2 file, CSV or JSON, and pick what the endpoint reads, one item, a range, a folder or everything.
 sidebar:
   order: 2.4
 ---
@@ -97,7 +97,8 @@ on; on a running endpoint, **Search the server** reads the whole tree first.
 You can take the server's address space with you as a file, without adding anything to the
 endpoint:
 
-- **Export** above the tree, then **CSV** or **JSON**: everything below the start node.
+- **Export** above the tree, then **NodeSet2 (XML)** (OPC UA only), **CSV** or **JSON**:
+  everything below the start node.
 - Select a folder and click **Export this folder**: only what is below it.
 
 Each node is one row: its path (the names of the folders above it, separated by `/`), its
@@ -105,6 +106,32 @@ identifier, its class (folder, variable, item), its names, its type, the address
 point, and whether it is a point of the endpoint already. Tick **With data type, access and
 description** to add those for every value; Protocol Bridge then reads them from the server, so
 the export takes longer.
+
+### NodeSet2 (OPC UA)
+
+**NodeSet2 (XML)** is the standard OPC UA file format for an address space (a `UANodeSet`
+document, OPC 10000-6 Annex F). Other OPC UA tools open it, and an OPC UA server endpoint of
+Protocol Bridge can import it (see [Import and export points](../import-export-points/#import-an-opc-ua-nodeset2-file)).
+The file is named `<endpoint>-<folder>.NodeSet2.xml` and holds:
+
+- the server's namespaces, with the same indexes the server uses;
+- every object, folder and variable below the exported node, with its NodeId, names,
+  description, and for variables the data type, value rank and access level. Values are not
+  included;
+- the exported folder itself, attached to the folder it was found in, so the file loads as a part
+  of *Objects*. A node found in more than one folder keeps all of them;
+- every type the nodes use that is not a standard OPC UA type, with the types it derives from: a
+  custom object type with the variables and objects it defines (and whether they are mandatory),
+  and a custom data type. An enumeration gets its values when the server publishes them as
+  *EnumStrings*.
+
+Standard OPC UA nodes (the *Server* object and the standard types) are never written; references
+to them stay. The data type, access and description are always read for this format, so the
+checkbox is ticked and greyed out. Structure data types are written without their fields, and
+methods are not exported. A folder the server refused to browse is still written, with a comment
+in the file that gives the error, so you can tell it apart from an empty folder.
+
+### What happens during an export
 
 What the kept tree already holds is exported at once; folders not read yet are read first, with
 the progress shown and **Cancel**. A folder the server refuses is listed with its error, and the

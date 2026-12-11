@@ -40,6 +40,7 @@ Save it and open the endpoint. Check that the values arrive before you go on.
 |---|---|---|
 | Port | `4840` | |
 | Folder | `ProtocolBridge` | the points appear below *Objects/ProtocolBridge* |
+| Folders from addresses | on | a `/` in an address makes folders: `Pumps/P1/Speed` is `Speed` in *Pumps/P1* |
 | Clients may write | on | writes become commands |
 | Security | `None and secured` | |
 | Allow anonymous users | off | add **Users** instead |
