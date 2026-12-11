@@ -104,7 +104,7 @@ The DNP3 check reads class 0 only: events stay in the outstation's buffer for th
 confirms an empty (null) unsolicited response, which many outstations wait for before they
 answer anything, but never one that carries events.
 
-For **OPC UA** (it reads and browses, writes nothing and creates no subscription):
+For **OPC UA** (it reads, writes nothing and creates no subscription):
 
 | Step | What it tells you |
 |---|---|
@@ -112,16 +112,15 @@ For **OPC UA** (it reads and browses, writes nothing and creates no subscription
 | Secure channel | A secure channel with security policy None opens; servers allow it for discovery even when their sessions need security. |
 | Endpoints | The endpoints the server offers, each with its logins (`None (anonymous)`, `Basic256Sha256 SignAndEncrypt (user name)`). Fails when none matches the configured **Security policy**, **Security mode** and login, naming what is offered, or when the server certificate is not trusted yet: trust it on the **Certificates** page, where the check, like a connection attempt, puts it. |
 | Session | A session is created and activated with the configured security, user name and password, on a second connection for a secured policy, as the client does. A wrong password fails here. |
-| Configured nodes | Every NodeId on the **Points** tab is read and every one that fails is listed with its status (`ns=2;s=Pump1.Speed: BadNodeIdUnknown`); with **Browse for variables** on, the variables below the browse root are counted. |
+| Configured nodes | Every NodeId on the **Points** tab is read and every one that fails is listed with its status (`ns=2;s=Pump1.Speed: BadNodeIdUnknown`). |
 
-For **OPC XML-DA** (it reads and browses, writes nothing, and cancels the subscription it
+For **OPC XML-DA** (it reads, writes nothing, and cancels the subscription it
 tries):
 
 | Step | What it tells you |
 |---|---|
 | TLS | For an `https://` **Service URL**: the TLS version and the server certificate. A certificate that is not trusted (self-signed, or from your own CA: put it in **CA certificate file**), issued for another host name (use that name in the URL, not the IP address) or expired fails here. Skipped for `http://`. |
 | GetStatus | The service answers: vendor, version, the server's state and how far its clock is from yours. *HTTP 401* means a wrong **User name** or **Password**, or a server that asks for Windows authentication (NTLM), which Protocol Bridge does not do; *404* or a web page instead of SOAP means a wrong path in the URL (often `/OPCXMLDA/Service.asmx`). A state other than *running* is a warning. |
-| Browse | With **Browse for items** on: the items and branches found below the browse root, as the endpoint finds them, and every branch the server refuses. |
 | Configured items | Every item on the **Points** tab is read from the device. Each one that fails is listed with its result, e.g. `Line1.Speed: E_UNKNOWNITEMNAME`; a bad or uncertain quality is a warning. |
 | Subscription | With **Collect values by** set to Subscription: the server creates a subscription for the items, answers one polled refresh and cancels it. A server that cannot subscribe fails here: use Read. |
 
