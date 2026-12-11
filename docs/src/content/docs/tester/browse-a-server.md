@@ -1,6 +1,6 @@
 ---
 title: Browse a server
-description: Explore an OPC UA, OPC DA or OPC XML-DA server's address space as a tree, export it as CSV or JSON, and pick what the endpoint reads, one item, a range, a folder or everything, and follow folders so new items are read by themselves.
+description: Explore an OPC UA, OPC DA or OPC XML-DA server's address space as a tree, export it as CSV or JSON, and pick what the endpoint reads, one item, a range, a folder or everything.
 sidebar:
   order: 2.4
 ---
@@ -71,31 +71,19 @@ checked.
 | start over | **Clear** unchecks everything, **Reset** goes back to what is saved |
 
 A folder shows a dash when only part of it is checked. The line above the tree counts what is
-checked and what would change (`Pending: +42, −3, follow 1`).
+checked and what would change (`Pending: +42, −3`).
 
 **Apply…** shows what saving does, then **Save** saves it in one step: checked values become
 points (with the server's names, descriptions, read-only marks and types), values you unchecked
 stop being read. Strings, arrays and structures cannot be points and are left out with their
 count.
 
-### Follow a folder (OPC DA)
+### New items on the server
 
-Select a folder and tick **Follow this folder** to read every item in it, also the ones the
-server gets later: the endpoint reads the folder again each time it connects. Items below a
-followed folder show checked and locked. To read only part of it, untick **Follow** first: what
-is in the folder now stays checked, and you can uncheck items.
-
-An OPC DA endpoint reads nothing until you pick items or folders, and its settings say so: to
-read the whole server, use **Select all** and follow the top. The followed folders are listed under
-**Followed branches** in the endpoint's settings, with **Remove** and **Show in tree**.
-
-A flat OPC DA server has no folders: type a filter (`Line1.*`) and click **Follow matching
-items** to read every item that matches, also new ones; the server does the filtering.
-
-### Use as browse root (OPC UA, OPC XML-DA)
-
-On an OPC UA or OPC XML-DA folder, **Use as browse root** makes the endpoint read every value
-below that folder, also new ones (its **Browse root** with browsing on).
+An endpoint reads exactly its points: nothing is added by itself, also when the server gets new
+items later. To take new items, read the tree again (**Refresh**, or **Reload** on the folder that
+got them), check them and **Apply…**. Once the kept tree has expired (see above), opening the tab
+reads the server again anyway.
 
 ## Find what you need
 

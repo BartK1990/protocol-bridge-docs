@@ -65,13 +65,10 @@ Add the addresses to read on the **Points** tab (`DB1.DBD0:REAL`, `DB1.DBD4:DINT
 | Endpoint URL | `opc.tcp://192.168.0.20:4840` | |
 | Security policy / mode | `Basic256Sha256` / `SignAndEncrypt` | `None` for a quick test |
 | User name / Password | | empty: anonymous |
-| Browse for variables | on | finds the server's variables by itself |
 
-With **Browse for variables** on, you do not have to type addresses: Protocol Bridge browses the
-server from **Browse root** (`i=85`, the Objects folder) and subscribes to what it finds. To see the
-server first and pick variables or folders yourself, use the endpoint's **Browse server** tab:
-see [Browse a server](../browse-a-server/). A node the browse does not reach (`ns=2;s=Pump1.Speed`)
-is added on the **Points** tab.
+The endpoint reads only the variables you choose. Open its **Browse server** tab and check
+variables or whole folders: see [Browse a server](../browse-a-server/). You can also type a NodeId
+(`ns=2;s=Pump1.Speed`) on the **Points** tab.
 
 With a secured policy, the server has to trust Protocol Bridge and Protocol Bridge has to trust the
 server. The first connection is usually rejected; open **Certificates**, find the server's
@@ -95,9 +92,9 @@ server without data callbacks, **Read** mode.
 | Collect values by | `Subscription` | the server sends changes; `Read` polls every update rate |
 | Update rate (ms) | `1000` | |
 
-An OPC DA endpoint reads only what you choose: the items on its **Points** tab and the folders it
-**follows**. Open the **Browse server** tab, check items or whole folders, and tick **Follow this
-folder** where new items should be read by themselves: see [Browse a server](../browse-a-server/).
+An OPC DA endpoint reads only what you choose: the items on its **Points** tab. Open the **Browse
+server** tab and check items or whole folders: see [Browse a server](../browse-a-server/). Items the
+server gets later are taken the same way, after **Refresh**.
 
 ## IEC 61850 IED
 
