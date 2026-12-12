@@ -122,13 +122,12 @@ The file is named `<endpoint>-<folder>.NodeSet2.xml` and holds:
   of *Objects*. A node found in more than one folder keeps all of them;
 - every type the nodes use that is not a standard OPC UA type, with the types it derives from: a
   custom object type with the variables and objects it defines (and whether they are mandatory),
-  and a custom data type. An enumeration gets its values when the server publishes them as
-  *EnumStrings*.
+  and a custom data type: a structure with its fields (name, data type, array, optional), an
+  enumeration with its values as the server numbers them.
 
 Standard OPC UA nodes (the *Server* object and the standard types) are never written; references
 to them stay. The data type, access and description are always read for this format, so the
-checkbox is ticked and greyed out. Structure data types are written without their fields, and
-methods are not exported. A folder the server refused to browse is still written, with a comment
+checkbox is ticked and greyed out. Methods are not exported. A folder the server refused to browse is still written, with a comment
 in the file that gives the error, so you can tell it apart from an empty folder.
 
 ### What happens during an export
