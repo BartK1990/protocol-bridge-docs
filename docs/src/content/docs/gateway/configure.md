@@ -67,6 +67,31 @@ Open **Mappings** and add:
 
 The **Last value** column shows what passes through each mapping.
 
+### Folders on an OPC UA server
+
+A mapping to an OPC UA server has a **Folder** column (other targets have flat address spaces and
+do not show it). The mapped points go to that folder below the server's points folder:
+
+| Source | Source address | Target | Folder |
+|---|---|---|---|
+| RTU Substation A | `*` | OPC UA for historian | `PlantA/RTU1` |
+| RTU Substation B | `*` | OPC UA for historian | `PlantA/RTU2` |
+
+Both RTUs can then use IOA `1001`: clients see `PlantA/RTU1/1001` and `PlantA/RTU2/1001`, two
+variables with the NodeIds `ns=1;s=PlantA/RTU1/1001` and `ns=1;s=PlantA/RTU2/1001`. A write to one
+goes to the RTU it came from. When you add a whole-endpoint mapping (`*`) to an OPC UA server, the
+folder starts as the source endpoint's name; clear it to keep the points directly in the points
+folder.
+
+- A folder of a point mapping works the same way, and a target address can hold a path too
+  (`Pumps/P1/Speed`).
+- A point that has its own mapping to the same server is published only there, not also through
+  the whole-endpoint mapping of its endpoint, so it moves into its group folder instead of appearing
+  twice.
+- When you change or delete a mapping, or remove or exclude a source's points, the server drops the
+  variables it no longer gets while clients stay connected; they get *BadNodeIdUnknown* for those
+  variables, and empty folders go.
+
 ## 4. The configuration file
 
 Everything is saved in `%ProgramData%\ProtocolBridge\gateway.json`. The example above looks like
