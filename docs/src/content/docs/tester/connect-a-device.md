@@ -112,6 +112,8 @@ server gets later are taken the same way, after **Refresh**.
 | Time tags | `utc` | `local` if the RTU's interoperability list says its time tags are local time |
 | Time zone | `Europe/Warsaw` | for local time tags; empty: the time zone of this computer |
 | Clock synchronisation | `off` | `on_connect` sets the RTU's clock after each connect; `periodic` also every **Clock synchronisation period** |
+| General interrogation period | `0` | seconds between general interrogations after the one on connect; `0`: none |
+| Counter interrogation period | `0` | seconds between counter interrogations, which read the integrated totals; `0`: none |
 
 Points are IOAs (`1001`, `2001`); **Detect points** finds them with a general interrogation.
 
@@ -127,9 +129,39 @@ Commands carry a time tag when their **Command TypeID** has one (`C_SC_TA_1`, `C
 **Commands with time tag** `always` or `never` overrides this for every command, for an RTU
 that expects all commands one way. The settings in this section change without reconnecting.
 
+A periodic interrogation that comes due while the last one of its kind is still running is
+skipped. If only the other kind is running, it waits for that one to end. An interrogation the
+RTU never ends counts as running for at most the **Interrogation timeout**.
+
 An IEC 104 **server** endpoint (the gateway seen by a SCADA) has the same **Time tags** and
 **Time zone**: its spontaneous values carry them, and the age check of time-tagged commands
 (**Max delay of time-tagged commands**) reads them.
+
+### Interrogation groups and counter freeze (server)
+
+A SCADA can interrogate part of a station: one of 16 interrogation groups, or one of 4 counter
+groups. Give a server point its group on the **Points** tab:
+
+| Point field | Values | Answers |
+|---|---|---|
+| Interrogation group | `1`..`16` | the interrogation of that group (QOI 21..36), with cause 21..36 |
+| Counter group | `1`..`4`, integrated totals only | the counter interrogation of that group (RQT 1..4), with cause 38..41 |
+
+Leave the field empty for no group. A general interrogation (QOI 20) still brings every point
+except the integrated totals, and a general counter interrogation (RQT 5) brings every counter.
+
+A counter interrogation can also freeze or reset the counters it addresses:
+
+- **Freeze** (FRZ 1) keeps each counter's current value.
+- **Freeze and reset** (FRZ 2) keeps it, then starts the counter over from 0.
+- **Reset** (FRZ 3) starts the counter over from 0.
+
+The server confirms a freeze or reset without sending values. The next counter interrogation that
+reads (FRZ 0) sends the values of the last freeze; a counter never frozen sends its current value.
+The source behind the gateway keeps counting, so after a reset the server sends the source's
+count less its count at the reset. The source's own count stays unchanged, and that is what the
+tester shows on the endpoint's points. Frozen values and resets are kept until the endpoint
+restarts.
 
 ## IEC 61850 IED
 
