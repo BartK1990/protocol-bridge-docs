@@ -84,6 +84,9 @@ For **Modbus TCP** (it only reads, never writes):
 | First request | The device answers Modbus: the first block of the endpoint's points is read. An exception answer also counts, the next step names it. *No answer* usually means a wrong **Unit id** (gateways often stay silent for unknown units); an answer that is not Modbus TCP shows its first bytes. |
 | All configured points | Every read the endpoint polls is tried. Each failure is listed with its address range and exception, for example `HR:40200: exception 02 illegal data address`. |
 
+For an endpoint that [shares connections to a gateway](../modbus-gateway/), the check runs over the
+group's connections and opens no extra connection to the gateway.
+
 For **Siemens S7** (it only reads, never writes):
 
 | Step | What it tells you |

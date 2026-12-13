@@ -26,6 +26,7 @@ and on the **Overview**. If it stays *connecting*, use **Test connection** in th
 | Unit id | `1` | |
 | Poll interval (ms) | `1000` | |
 | Byte order of multi-register values | `ABCD` | `CDAB`, `BADC` or `DCBA` if 32- and 64-bit values look wrong |
+| Shared connections | `0` | `0`: the endpoint's own connection; `1` to `64`: endpoints to the same gateway share at most this many |
 
 Then add the values to read on the endpoint's **Points** tab with **Add point**, one address per
 point (`HR:40001:f32`, `HR:40003`, `IR:30001:u32`, `CO:1`, `DI:10001`), or import them from a CSV
@@ -42,6 +43,10 @@ shows the registers in all four orders side by side: see [Finding the byte order
 
 Protocol Bridge merges neighbouring addresses into one read request (**Max gap to merge reads**,
 **Registers per read request**), so a long point list stays fast.
+
+Several meters behind one Modbus TCP gateway, each with its own **Unit id**? Add one endpoint per
+meter and set **Shared connections** on each, so they share a few connections to the gateway
+instead of opening one each: see [Many Modbus devices behind one gateway](../modbus-gateway/).
 
 ## Siemens S7 PLC
 
