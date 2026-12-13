@@ -75,6 +75,7 @@ Then, for **IEC 104**:
 | Start data transfer | IEC 104 answers: `STARTDT act` is confirmed. If not, the port may not be IEC 104 (when the device answers with something else, the first bytes are shown, for example `HTTP/1.1`). |
 | Link test | `TESTFR act` is confirmed. |
 | General interrogation | The device confirms the interrogation and sends its data. The result counts the objects per type. *COT 46* means the **Common address (ASDU)** is wrong. |
+| Test command | Optional, off by default: turn on **Test command in the connection check** in the endpoint's settings. Sends the test command `C_TS_TA_1` with a time tag; the device should return it unchanged in a positive confirmation. A device that does not know the command (*COT 44*) or changes the test value gets a warning, not a failure. |
 | Stop data transfer | The device confirms `STOPDT act`; the check closes the connection. |
 
 For **Modbus TCP** (it only reads, never writes):
