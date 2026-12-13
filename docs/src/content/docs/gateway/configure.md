@@ -40,6 +40,7 @@ Save it and open the endpoint. Check that the values arrive before you go on.
 |---|---|---|
 | Port | `4840` | |
 | Folder | `ProtocolBridge` | the points appear below *Objects/ProtocolBridge* |
+| Folders from addresses | on | a `/` in an address makes folders: `Pumps/P1/Speed` is `Speed` in *Pumps/P1* |
 | Clients may write | on | writes become commands |
 | Security | `None and secured` | |
 | Allow anonymous users | off | add **Users** instead |
@@ -65,6 +66,31 @@ Open **Mappings** and add:
 - The third exposes the breaker state at IOA 1001 as coil 1.
 
 The **Last value** column shows what passes through each mapping.
+
+### Folders on an OPC UA server
+
+A mapping to an OPC UA server has a **Folder** column (other targets have flat address spaces and
+do not show it). The mapped points go to that folder below the server's points folder:
+
+| Source | Source address | Target | Folder |
+|---|---|---|---|
+| RTU Substation A | `*` | OPC UA for historian | `PlantA/RTU1` |
+| RTU Substation B | `*` | OPC UA for historian | `PlantA/RTU2` |
+
+Both RTUs can then use IOA `1001`: clients see `PlantA/RTU1/1001` and `PlantA/RTU2/1001`, two
+variables with the NodeIds `ns=1;s=PlantA/RTU1/1001` and `ns=1;s=PlantA/RTU2/1001`. A write to one
+goes to the RTU it came from. When you add a whole-endpoint mapping (`*`) to an OPC UA server, the
+folder starts as the source endpoint's name; clear it to keep the points directly in the points
+folder.
+
+- A folder of a point mapping works the same way, and a target address can hold a path too
+  (`Pumps/P1/Speed`).
+- A point that has its own mapping to the same server is published only there, not also through
+  the whole-endpoint mapping of its endpoint, so it moves into its group folder instead of appearing
+  twice.
+- When you change or delete a mapping, or remove or exclude a source's points, the server drops the
+  variables it no longer gets while clients stay connected; they get *BadNodeIdUnknown* for those
+  variables, and empty folders go.
 
 ## 4. The configuration file
 
@@ -107,5 +133,8 @@ defaults; unknown fields are ignored.
 
 :::tip
 Gateways connected to [central](../connect-to-central/) get their configuration from central
-instead: edited there, checked, signed and deployed with one click.
+instead: edited there, checked, signed and deployed with one click. Local changes are still
+possible unless central blocks them; they are reported to central and replaced by the next
+deployment unless taken into central's draft (see
+[Configurations from central](../connect-to-central/#configurations-from-central)).
 :::

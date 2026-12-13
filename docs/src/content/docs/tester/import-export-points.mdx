@@ -82,7 +82,8 @@ An endpoint with no configured or transferable discovered points exports a heade
 | `address` | Required. The protocol's native address or complete item/node identifier. |
 | `type` | Required. One of `Boolean`, `DoublePoint`, `Integer`, `Float`, `Counter` or `Bitstring`. |
 | `nativeType` | Optional column. The native encoding or point kind, where applicable. For Modbus and S7 it can also be encoded in the address. |
-| `byteOrder` | Modbus only. Optional `ABCD`, `CDAB`, `BADC` or `DCBA`. Leave it empty to use the endpoint's selected order. |
+| `byteOrder` | Modbus only. Optional `ABCD`, `CDAB`, `BADC` or `DCBA` for 32- and 64-bit points; `AB` (as is) or `BA` (bytes swapped) for 16-bit points. Leave it empty to use the endpoint's selected order. |
+| `commandOnly`, `commandKind`, `details` | IEC 104 only, optional. `commandOnly` is `true` for a point that only takes commands (no monitored value); `commandKind` is the command TypeID sent to the point, such as `C_SE_NC_1`; `details` holds the point's extra attributes, such as the command qualifier, as compact JSON (`{"qualifier":1}`). Export writes them as the point editor shows them. |
 | `name` | Optional column, every protocol. The point's name, up to 255 characters. |
 | `description` | Optional column, every protocol. Free text about the point, up to 1024 characters; it may span lines (quote the field). Export writes `name`, `description` and `readOnly` last. |
 | `readOnly` | Optional column, every protocol. `true` marks the point read-only: no command is sent to it (see [Read-only points](../live-data-and-commands/#read-only-points)). `false` clears the mark. |
@@ -240,6 +241,63 @@ and importing the same file again does not create duplicate rows.
 Applying the pending changes while editing a Central draft saves that draft. Deploy the
 configuration to the gateway through the normal deployment workflow to activate it there.
 :::
+
+## Import an OPC UA NodeSet2 file
+
+An OPC UA server endpoint can also import a **NodeSet2** file (`*.NodeSet2.xml`, or any `.xml`
+file whose root element is `UANodeSet`), for example one exported from another server on the
+[Browse server](../browse-a-server/#nodeset2-opc-ua) tab, from another Protocol Bridge OPC UA
+server, or from a modelling tool. Its folders and variables become the server's folders and
+variables, ready to be fed by mappings.
+
+1. Open the OPC UA server endpoint (its **Address space** must be **From points**).
+2. Click **Import**, then **NodeSet2 (XML)…**, and choose the file (up to 32 MiB).
+3. Check the preview: the points to be added or changed, **Imported with changes** for the
+   variables whose address had to be changed, and **Left out** with the number of nodes that are
+   not points, by reason, with examples. A file with no variables (a file of types only, for
+   example) previews with nothing to add.
+4. Click **Apply**.
+
+Each variable becomes a point:
+
+| From the file | Point |
+|---|---|
+| Browse names from below *Objects* to the variable, joined with `/` | address, e.g. `Plant/Line1/Pump1/Speed` |
+| DisplayName | name |
+| Description | description |
+| DataType (custom types through the types they derive from) | type: Boolean, Integer or Float |
+| AccessLevel without write access | read-only |
+
+With **Folders from addresses** on (the default), clients see the same folders: the variable
+`Speed` in the folder `Plant/Line1/Pump1`, with the NodeId `ns=1;s=Plant/Line1/Pump1/Speed`.
+Objects of any type, a custom `PumpType` included, become folders. The NodeIds of the file are
+not kept: the server gives its variables NodeIds from their addresses. A file exported by
+another Protocol Bridge OPC UA server is the exception: its variables keep their addresses and
+NodeIds. When the file's top folder has the same name as this server's **Points folder**
+setting, that folder is not repeated in the addresses.
+
+**Left out**, and counted in the preview: methods, views, types and what they define, properties
+(such as *EngineeringUnits* and *EURange*), arrays, strings and structures, components of a
+variable, a second path to a variable already imported, nodes not reached from *Objects*, and
+objects with no variable below them. A `/` inside a name is replaced by `_`, and the variable is
+listed under **Imported with changes**.
+
+A server whose **Address space** is managed by an API client refuses the file: *A NodeSet2 file
+can only be imported into a server whose address space is From points.*
+
+An imported variable has no value until a mapping (or a client write) gives it one. Importing
+sends nothing to any device. The import is also available when editing a Central configuration
+draft.
+
+### Export a server's own NodeSet2
+
+**Export node IDs** on an OPC UA server endpoint offers **NodeSet2 (XML)** next to CSV and JSON:
+the server's folders and variables as the clients browse them, with their NodeIds, data types
+and write access, in a file named `<endpoint>.NodeSet2.xml`. Variables the configuration will
+give the server but that have no value yet are included; the CSV and JSON files mark them with
+`published` = `false`. Import it into another OPC UA server
+endpoint to give it the same structure. Point names are not carried over: the imported points
+are named after the last part of their address.
 
 ## Correct an invalid file
 

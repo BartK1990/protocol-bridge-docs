@@ -22,6 +22,8 @@ import dnp3CheckLight from '../../../assets/screens/dnp3-check-light.webp';
 import dnp3CheckDark from '../../../assets/screens/dnp3-check-dark.webp';
 import dnp3TraceLight from '../../../assets/screens/dnp3-trace-light.webp';
 import dnp3TraceDark from '../../../assets/screens/dnp3-trace-dark.webp';
+import serverClientsLight from '../../../assets/screens/server-clients-light.webp';
+import serverClientsDark from '../../../assets/screens/server-clients-dark.webp';
 import opcuaCheckLight from '../../../assets/screens/opcua-check-light.webp';
 import opcuaCheckDark from '../../../assets/screens/opcua-check-dark.webp';
 import opcuaTraceLight from '../../../assets/screens/opcua-trace-light.webp';
@@ -52,7 +54,8 @@ Every TCP protocol has the TCP part of the check; **IEC 60870-5-104**, **Modbus 
 **Siemens S7**, **DNP3**, **OPC UA** and **OPC XML-DA** also have their protocol steps and the
 frame trace. **MQTT** has its protocol steps (TLS, connect, subscribe, listen) without a
 frame trace, see [MQTT](../mqtt/#connection-check). **IEC 104 server** and **Modbus server**
-endpoints have the frame trace too, see [Server endpoints](#server-endpoints).
+endpoints have the frame trace too, and the **IEC 104**, **Modbus**, **DNP3** and **OPC UA** server
+endpoints show the clients connected to them, see [Server endpoints](#server-endpoints).
 
 ## Connection check
 
@@ -78,7 +81,7 @@ For **Modbus TCP** (it only reads, never writes):
 
 | Step | What it tells you |
 |---|---|
-| First request | The device answers Modbus: the first block of **Points to poll** is read. An exception answer also counts, the next step names it. *No answer* usually means a wrong **Unit id** (gateways often stay silent for unknown units); an answer that is not Modbus TCP shows its first bytes. |
+| First request | The device answers Modbus: the first block of the endpoint's points is read. An exception answer also counts, the next step names it. *No answer* usually means a wrong **Unit id** (gateways often stay silent for unknown units); an answer that is not Modbus TCP shows its first bytes. |
 | All configured points | Every read the endpoint polls is tried. Each failure is listed with its address range and exception, for example `HR:40200: exception 02 illegal data address`. |
 
 For **Siemens S7** (it only reads, never writes):
@@ -101,7 +104,7 @@ The DNP3 check reads class 0 only: events stay in the outstation's buffer for th
 confirms an empty (null) unsolicited response, which many outstations wait for before they
 answer anything, but never one that carries events.
 
-For **OPC UA** (it reads and browses, writes nothing and creates no subscription):
+For **OPC UA** (it reads, writes nothing and creates no subscription):
 
 | Step | What it tells you |
 |---|---|
@@ -109,17 +112,16 @@ For **OPC UA** (it reads and browses, writes nothing and creates no subscription
 | Secure channel | A secure channel with security policy None opens; servers allow it for discovery even when their sessions need security. |
 | Endpoints | The endpoints the server offers, each with its logins (`None (anonymous)`, `Basic256Sha256 SignAndEncrypt (user name)`). Fails when none matches the configured **Security policy**, **Security mode** and login, naming what is offered, or when the server certificate is not trusted yet: trust it on the **Certificates** page, where the check, like a connection attempt, puts it. |
 | Session | A session is created and activated with the configured security, user name and password, on a second connection for a secured policy, as the client does. A wrong password fails here. |
-| Configured nodes | Every NodeId in **Nodes** is read and every one that fails is listed with its status (`ns=2;s=Pump1.Speed: BadNodeIdUnknown`); with **Browse for variables** on, the variables below the browse root are counted. |
+| Configured nodes | Every NodeId on the **Points** tab is read and every one that fails is listed with its status (`ns=2;s=Pump1.Speed: BadNodeIdUnknown`). |
 
-For **OPC XML-DA** (it reads and browses, writes nothing, and cancels the subscription it
+For **OPC XML-DA** (it reads, writes nothing, and cancels the subscription it
 tries):
 
 | Step | What it tells you |
 |---|---|
 | TLS | For an `https://` **Service URL**: the TLS version and the server certificate. A certificate that is not trusted (self-signed, or from your own CA: put it in **CA certificate file**), issued for another host name (use that name in the URL, not the IP address) or expired fails here. Skipped for `http://`. |
 | GetStatus | The service answers: vendor, version, the server's state and how far its clock is from yours. *HTTP 401* means a wrong **User name** or **Password**, or a server that asks for Windows authentication (NTLM), which Protocol Bridge does not do; *404* or a web page instead of SOAP means a wrong path in the URL (often `/OPCXMLDA/Service.asmx`). A state other than *running* is a warning. |
-| Browse | With **Browse for items** on: the items and branches found below the browse root, as the endpoint finds them, and every branch the server refuses. |
-| Configured items | Every item in **Items** is read from the device. Each one that fails is listed with its result, e.g. `Line1.Speed: E_UNKNOWNITEMNAME`; a bad or uncertain quality is a warning. |
+| Configured items | Every item on the **Points** tab is read from the device. Each one that fails is listed with its result, e.g. `Line1.Speed: E_UNKNOWNITEMNAME`; a bad or uncertain quality is a warning. |
 | Subscription | With **Collect values by** set to Subscription: the server creates a subscription for the items, answers one polled refresh and cancels it. A server that cannot subscribe fails here: use Read. |
 
 Steps after a failed one are skipped. Below the steps, **What the check sent and received**
@@ -313,14 +315,14 @@ The trace adds a **Hint** where it recognises a known pattern, for example:
   policy or mode it does not offer (with the ones it offers), our certificate not trusted by the
   server, a login refused (user name, password, or anonymous not allowed), a lost session, too
   many sessions, subscriptions or monitored items;
-- an OPC UA node status once per NodeId: *BadNodeIdUnknown* (check namespace and identifier in
-  **Nodes**), *BadNotReadable*, *BadNotWritable*, *BadTypeMismatch*;
+- an OPC UA node status once per NodeId: *BadNodeIdUnknown* (check namespace and identifier on the
+  **Points** tab), *BadNotReadable*, *BadNotWritable*, *BadTypeMismatch*;
 - an OPC UA request without a response, a missed keep-alive, and a secured channel whose
   services the trace cannot show;
 - an OPC XML-DA server's HTTP error with what to look at: *401* (user name and password, or
   Windows authentication that Protocol Bridge does not do), *403*, *404* (the path in **Service
   URL**), a proxy error (*502* to *504*), and an answer that is not SOAP (a web page);
-- an OPC XML-DA fault or item result once per item: *E_UNKNOWNITEMNAME* (check **Items**),
+- an OPC XML-DA fault or item result once per item: *E_UNKNOWNITEMNAME* (check the item on the **Points** tab),
   *E_READONLY* and the other write errors, *E_SERVERSTATE*, *E_BUSY*, a subscription the server
   forgot, changes lost in the server's buffer (*DataBufferOverflow*), a server state other than
   *running*, and an item with a bad or uncertain quality.
@@ -373,6 +375,34 @@ on the computer that runs the endpoint: it is never sent to central.
 
 ## Server endpoints
 
+### Connected clients
+
+At the top of the Troubleshoot tab of a server endpoint, three cards say whether the SCADA or other
+clients are connected, without starting a trace:
+
+<Image src={serverClientsLight} alt="Clients of an IEC 104 server endpoint: 2 connected, the client connected longest and the newest with their addresses and times, and a table of both clients" class="dark:sl-hidden" />
+<Image src={serverClientsDark} alt="Clients of an IEC 104 server endpoint: 2 connected, the client connected longest and the newest with their addresses and times, and a table of both clients" class="light:sl-hidden" />
+
+| Card | What it says |
+|---|---|
+| Clients | how many clients are connected now (*2 connected*, *None connected*), with the endpoint's status line (*Listening on 0.0.0.0:2404, …*). A stopped endpoint shows *Not running*. |
+| Connected longest | the address of the client connected longest, how long it has been connected and since when. |
+| Newest | the address of the client that connected last, and how long ago. |
+
+Below them, a table lists every connected client with its address and port, when it connected and
+for how long. For an **OPC UA** server the table also shows what each client calls its session, the
+user it signed in as and its application. The list refreshes every 2 seconds while the tab is open,
+and at once when a client connects or disconnects.
+
+| Server | What counts as a client |
+|---|---|
+| IEC 104 (controlled station) | every open TCP connection |
+| Modbus TCP and Modbus RTU over TCP | every open TCP connection |
+| DNP3 (outstation) | the connected master; an outstation serves one master at a time, so it shows at most one |
+| OPC UA | every activated session |
+
+### Frames of a server
+
 When Protocol Bridge is the **IEC 104 server** (controlled station) for a SCADA, the trace shows every
 connected SCADA client, each on a connection of its own; the **connection** filter picks one.
 Starting the trace disconnects no one. A client that Protocol Bridge turns away because **Max
@@ -421,6 +451,14 @@ statistics (frames per kind, connections, the longest silence, commands and thei
 device clock offset), the trace itself, the latest values and a short glossary of the protocol
 terms that appear. Record numbers are the trace's own, so when the assistant answers "see #412",
 you find that frame here.
+
+The settings are listed the way the endpoint's form shows them, one table per section (for
+example *DNP3 settings* and *Advanced*). Each setting comes with its value, its default, the
+values it accepts (the choices or the range) and a description of what it does, and a setting
+that has no effect with the others as they are (such as *Unsolicited class 2* while unsolicited
+reporting is off) is marked *not in effect*. That lets the assistant propose a setting change,
+and the report asks it to name the change by section and setting with a value the setting
+accepts, so you find it in the endpoint's form as written.
 
 - **Size**: about 10,000, 30,000 (default) or 100,000 tokens, so the report fits the assistant.
   Repetitive frames are collapsed into one line (`#130–#470 341 records, all without findings:
