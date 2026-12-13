@@ -1,6 +1,6 @@
 ---
 title: Connect to a device
-description: Examples for reading a Modbus TCP meter, a Siemens S7 PLC, an OPC UA server, a classic OPC DA server, an IEC 61850 IED, a DNP3 outstation and a Logix controller with the tester.
+description: Examples for reading a Modbus TCP meter, a Siemens S7 PLC, an OPC UA server, a classic OPC DA server, an IEC 61850 IED, an IEC 104 RTU, a DNP3 outstation and a Logix controller with the tester.
 sidebar:
   order: 2
 ---
@@ -95,6 +95,36 @@ server without data callbacks, **Read** mode.
 An OPC DA endpoint reads only what you choose: the items on its **Points** tab. Open the **Browse
 server** tab and check items or whole folders: see [Browse a server](../browse-a-server/). Items the
 server gets later are taken the same way, after **Refresh**.
+
+## IEC 104 RTU (controlled station)
+
+| Setting | Example | Notes |
+|---|---|---|
+| Host | `192.168.10.5` | the RTU or the station gateway |
+| Port | `2404` | |
+| Common address (ASDU) | `1` | the station's address; values of other common addresses are ignored |
+| General interrogation on connect | on | reads every value after connecting; then the RTU sends changes by itself |
+| Time tags | `utc` | `local` if the RTU's interoperability list says its time tags are local time |
+| Time zone | `Europe/Warsaw` | for local time tags; empty: the time zone of this computer |
+| Clock synchronisation | `off` | `on_connect` sets the RTU's clock after each connect; `periodic` also every **Clock synchronisation period** |
+
+Points are IOAs (`1001`, `2001`); **Detect points** finds them with a general interrogation.
+
+IEC 104 time tags (CP56Time2a) are in UTC or in local time, and the two stations must agree.
+With **Time tags** `local`, Protocol Bridge sends local time of the **Time zone**, with the
+summer-time (SU) bit set in summer, and reads the RTU's time tags the same way: in the hour that
+repeats when the clocks go back, the SU bit tells the two apart. The values in the tester, in
+trends and on other protocols keep their true time. Give the zone by its name (`Europe/Berlin`,
+`America/New_York`) rather than leaving it empty when the computer runs in UTC, as a container
+or a server often does.
+
+Commands carry a time tag when their **Command TypeID** has one (`C_SC_TA_1`, `C_SE_TC_1`, ...).
+**Commands with time tag** `always` or `never` overrides this for every command, for an RTU
+that expects all commands one way. The settings in this section change without reconnecting.
+
+An IEC 104 **server** endpoint (the gateway seen by a SCADA) has the same **Time tags** and
+**Time zone**: its spontaneous values carry them, and the age check of time-tagged commands
+(**Max delay of time-tagged commands**) reads them.
 
 ## IEC 61850 IED
 
