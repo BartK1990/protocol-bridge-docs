@@ -72,7 +72,8 @@ Add the addresses to read on the **Points** tab (`DB1.DBD0:REAL`, `DB1.DBD4:DINT
 | User name / Password | | empty: anonymous |
 
 The endpoint reads only the variables you choose. Open its **Browse server** tab and check
-variables or whole folders: see [Browse a server](../browse-a-server/). You can also type a NodeId
+variables or whole folders: see [Browse a server](../browse-a-server/). Select a variable there
+to read its current value, of any type, before you decide. You can also type a NodeId
 (`ns=2;s=Pump1.Speed`) on the **Points** tab.
 
 With a secured policy, the server has to trust Protocol Bridge and Protocol Bridge has to trust the
