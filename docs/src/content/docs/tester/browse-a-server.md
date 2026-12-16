@@ -1,6 +1,6 @@
 ---
 title: Browse a server
-description: Explore an OPC UA, OPC DA or OPC XML-DA server's address space as a tree, export it as an OPC UA NodeSet2 file, CSV or JSON, and pick what the endpoint reads, one item, a range, a folder or everything.
+description: Explore an OPC UA, OPC DA or OPC XML-DA server's address space as a tree, read OPC UA values of any type on demand, export it as an OPC UA NodeSet2 file, CSV or JSON, and pick what the endpoint reads, one item, a range, a folder or everything.
 sidebar:
   order: 2.4
 ---
@@ -56,6 +56,26 @@ A running endpoint does not have to stop: OPC UA browses through the endpoint's 
 OPC DA on a connection of its own, OPC XML-DA with plain requests next to the endpoint's, so the
 values keep coming. A stopped endpoint opens a
 connection with its settings for browsing and closes it a minute after the last request.
+
+## Read a value (OPC UA)
+
+On an OPC UA client endpoint you can see what a variable holds right in the tree, whatever its
+type: numbers, text, dates, arrays (also arrays of strings), byte strings and structures. Nothing
+is added to the endpoint, and it works also when the variable could never be a point.
+
+- **Select a variable.** The details on the right get a **Value** section: the value, its data
+  type, its status (*Good*, or the server's error), when the server and the device last
+  changed it, and when you read it. **Read** reads it again; the copy button copies the value.
+  When the endpoint is stopped or not saved yet, selecting a variable reads its value at once.
+  When it is running, its connection serves the plant, so the value is read only when you click
+  **Read**.
+- **Read values** above the tree reads every checked variable at once (up to 100) and shows each
+  value next to its name. A value that is not *Good* is greyed.
+
+Each click reads once; the value does not update by itself. Long values are shortened: text after
+4,096 characters, arrays after 100 elements (`["Pump A", "Pump B", … (250 elements)]`), byte
+strings after 256 bytes. A structure is shown as its encoding and its first bytes. Values are not
+kept with the tree and are not part of an export.
 
 ## Choose what is read
 
