@@ -65,9 +65,14 @@ Add the addresses to read on the **Points** tab (`DB1.DBD0:REAL`, `DB1.DBD4:DINT
 
 ## OPC UA server
 
+Click **Find servers…** next to **Endpoint URL** to pick the server instead of typing its address.
+It looks on this computer, at a discovery URL you type, or scans one host for OPC UA servers, and
+lists each server with its endpoints. Picking an endpoint fills in **Endpoint URL**, **Security
+policy** and **Security mode** at once. See [Find OPC UA servers](../opc-ua-find-servers/).
+
 | Setting | Example | Notes |
 |---|---|---|
-| Endpoint URL | `opc.tcp://192.168.0.20:4840` | |
+| Endpoint URL | `opc.tcp://192.168.0.20:4840` | filled in by **Find servers…** |
 | Security policy / mode | `Basic256Sha256` / `SignAndEncrypt` | `None` for a quick test |
 | User name / Password | | empty: anonymous |
 
@@ -88,9 +93,12 @@ It reads the items over local COM, without DCOM settings across the network. The
 Components must be installed, as the DA server's setup usually does.
 
 Click **Find servers…** next to **Server**: Protocol Bridge lists the DA servers registered on the
-PC (or on **Computer**), connects once to the one you pick and shows its vendor, version and what it
-supports. **Use this server** fills in **Server**, **Computer**, the endpoint's name and, for an old
-server without data callbacks, **Read** mode.
+PC, or on the computer you type in **Host** (empty: the endpoint's **Computer**). Picking a server
+fills in **Server**, **Computer** and, while it has none, the endpoint's name at once. Protocol
+Bridge then connects once and shows the server's vendor, version and what it supports; for an old
+server without data callbacks it also sets **Read** mode. When the list holds a single server and
+**Server** is still empty, that server is picked by itself. Nothing is saved until you save the
+endpoint.
 
 | Setting | Example | Notes |
 |---|---|---|
