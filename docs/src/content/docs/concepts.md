@@ -17,6 +17,9 @@ role and the driver's settings (host, port, poll interval, ...).
 
 The *Simulator* client produces changing test values, so you can try everything without hardware.
 
+A client endpoint can also have a **secondary address** for a redundant pair of devices: it then
+follows whichever side is active. See [Redundant devices](../tester/redundant-devices/).
+
 ## Point
 
 A **point** is one value of an endpoint: its address, type, value, quality and time stamp.
