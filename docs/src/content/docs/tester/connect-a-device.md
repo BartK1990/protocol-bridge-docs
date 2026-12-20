@@ -44,6 +44,16 @@ shows the registers in all four orders side by side: see [Finding the byte order
 Protocol Bridge merges neighbouring addresses into one read request (**Max gap to merge reads**,
 **Registers per read request**), so a long point list stays fast.
 
+**Concurrent requests per connection (pipelining)**, in the *Advanced* section, lets the endpoint
+send several read requests before the answers come back (default `1`: one at a time). It helps
+when each answer takes long to come back (a remote site, a slow network) and the device or gateway
+handles several Modbus TCP transactions at once: the poll cycle then takes about one round trip
+instead of one per request. It does not help with a gateway that passes every request to one
+serial line, which answers one at a time anyway. A write always waits until nothing else is in
+flight. Values go up to `16`; with *Modbus RTU over TCP* only `1` is allowed, since an RTU frame
+carries no transaction id. If the device drops the connection or answers stop coming after you
+raise the value, it does not handle several requests at once: set it back to `1`.
+
 Several meters behind one Modbus TCP gateway, each with its own **Unit id**? Add one endpoint per
 meter and set **Shared connections** on each, so they share a few connections to the gateway
 instead of opening one each: see [Many Modbus devices behind one gateway](../modbus-gateway/).
