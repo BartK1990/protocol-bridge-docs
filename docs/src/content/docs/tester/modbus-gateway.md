@@ -51,7 +51,10 @@ same value:
 - **Poll interval**;
 - **Response timeout**;
 - **Reconnect delay**;
-- **Shared connections** (the limit).
+- **Shared connections** (the limit);
+- **Concurrent requests per connection (pipelining)**: how many requests each connection carries
+  at once, so a group has at most *Shared connections* × this value requests waiting at the
+  gateway. See [Connect to a device](../connect-a-device/#modbus-tcp-energy-meter) for when it helps.
 
 When you change one of them on one endpoint and save, Protocol Bridge writes the new value to every
 endpoint of the group. The form says so next to these settings, so you know the change affects the
