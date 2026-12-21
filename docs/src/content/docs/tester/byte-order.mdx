@@ -10,8 +10,6 @@ import registersLight from '../../../assets/screens/modbus-registers-light.webp'
 import registersDark from '../../../assets/screens/modbus-registers-dark.webp';
 import bitsLight from '../../../assets/screens/modbus-registers-bits-light.webp';
 import bitsDark from '../../../assets/screens/modbus-registers-bits-dark.webp';
-import editorLight from '../../../assets/screens/modbus-editor-registers-light.webp';
-import editorDark from '../../../assets/screens/modbus-editor-registers-dark.webp';
 
 Modbus only knows 16-bit registers. A 32-bit or 64-bit value spans two or four of them, and every
 manufacturer picks its own order. A wrong order still gives a number, just a wrong one, and manuals
@@ -43,8 +41,8 @@ differs gets its own order after the type: `HR:40011:f32:CDAB`.
 ## Read registers
 
 Open a Modbus TCP client endpoint and switch to **Troubleshoot**: the **Registers** panel is there.
-In the endpoint editor, **Read registers** opens the same panel for the settings you are editing,
-before you save them.
+It is the one place to read registers. It works on the saved endpoint, so save a new endpoint first
+(it may stay stopped); the endpoint editor points you there.
 
 1. Choose **Holding registers** or **Input registers**, enter the **First register** (`40001`, or an
    address such as `HR:40001`) and the **Count** (up to 1000), and click **Read**.
@@ -88,14 +86,19 @@ could not be read stay empty, never 0.
 
 ## Turn a cell into a point
 
-In the editor, hover a value: **add** adds the address as a point to the **Points** table (without the order
-when it is the endpoint's order, so `HR:40001:f32` rather than `HR:40001:f32:ABCD`), and **use
-CDAB** makes it the endpoint's byte order. When you change the order, a note lists the configured
-points without an order of their own whose values will change. Nothing is saved until you click
-**Save**.
+Hover a value to see two actions. Each asks before it changes anything:
 
-<Image src={editorLight} alt="Read registers in the endpoint editor: u32 values starting at even registers with auto-read every second; the counter at HR:40006 climbs by one in the CDAB column, with the add and use actions on the cell" class="dark:sl-hidden" />
-<Image src={editorDark} alt="Read registers in the endpoint editor: u32 values starting at even registers with auto-read every second; the counter at HR:40006 climbs by one in the CDAB column, with the add and use actions on the cell" class="light:sl-hidden" />
+- **add** offers the address as a point, without the order when it is the endpoint's order (so
+  `HR:40001:f32` rather than `HR:40001:f32:ABCD`). A point the endpoint already has is not offered
+  again. **Stage** puts it with the pending changes of the **Points** table, where you review and
+  apply it together with any other point edits; it then polls with its type and order.
+- **use CDAB** makes it the endpoint's byte order. The confirmation lists the configured points
+  without an order of their own whose values will change, and what saving does to the running
+  endpoint. **Save** saves the endpoint.
+
+While point edits are pending in the **Points** table, apply or discard them before changing the
+byte order. On a gateway managed by Central, the actions follow the same rule as other local
+edits.
 
 ## Which connection is used
 
@@ -103,8 +106,7 @@ Many Modbus devices accept only one or two connections at a time. So the explore
 endpoint's own connection while it is online: its requests go out one at a time between the polls,
 and a poll that is due goes first. Polling continues and no second connection is opened. When the
 endpoint is connecting or faulted, its reconnect attempts pause while the explorer reads on a
-connection of its own; when it is stopped (or not saved yet), the explorer opens a connection just
-for the read.
+connection of its own; when it is stopped, the explorer opens a connection just for the read.
 
 The explorer only reads (function codes 3 and 4) and never writes. While the endpoint's frame trace
 runs, **Show frames** filters the trace to the explorer's requests and answers.

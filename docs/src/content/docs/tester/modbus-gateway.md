@@ -78,6 +78,46 @@ for anyone, the connection stays open.
 
 ## Connection check and register reads
 
-**Test connection** and **Read registers** (see [Finding the byte order](../byte-order/)) of a
+**Test connection** and the **Registers** panel (see [Finding the byte order](../byte-order/)) of a
 shared endpoint go through its group: their requests take turns on the group's connections, so
 they do not open an extra connection to the gateway.
+
+## Find the unit ids that answer
+
+Which devices does the gateway actually reach? Open any Modbus TCP client endpoint with the
+gateway's address (save a new one first; it may stay stopped), switch to **Troubleshoot** and
+use the **Unit ids** panel.
+
+1. Set the range of unit ids (default 1 to 247; 0 is the broadcast address and is not scanned,
+   248 to 255 are allowed because some TCP devices answer only on 255).
+2. Set **Timeout per unit id** (default 300 ms). A gateway in front of slow serial devices may
+   need more.
+3. Optionally set the **probe register** (`HR:40001` or `IR:30001`); by default the endpoint's
+   first register point is read, otherwise `HR:40001`.
+4. Click **Scan**. The panel shows the time it may take at most: every unit id silent, so the
+   count times the timeout (247 × 300 ms is about 74 seconds). **Cancel** stops the scan and keeps
+   what it found so far.
+
+For each unit id Protocol Bridge sends one read of one register (function code 3, or 4 for an
+input register) and nothing else: no write, no diagnostic function. Each answer falls in one of
+four groups:
+
+| Result | Meaning |
+|---|---|
+| **Answers** | a device is there. An exception such as 02 (*illegal data address*) still counts: the device answered, it only refused that register |
+| **Gateway: no response (0B)** | the gateway knows the unit id, but the device behind it did not answer |
+| **Gateway: path unavailable (0A)** | the gateway has no route to that unit id |
+| **Silent** | nothing came back within the timeout |
+
+The list shows only the unit ids that answer, with the endpoint's own unit id marked; a line
+below counts the other groups, and **Show all** lists every unit id. Some gateways answer with a
+different unit id than the one asked for; the list then says *answers as unit NN*.
+
+The scan always opens **one more connection** to the address, and the panel says so before it
+starts. Many unit ids are silent, and each one waits for its whole timeout, so the scan does not
+use the endpoint's own connection or the group's: the endpoints keep polling meanwhile. A gateway
+that accepts only one connection may refuse the scan, or drop the endpoint's connection while it
+runs. While the endpoint's frame trace runs, **Show frames** shows the scan's requests and answers.
+
+Each device that answers then gets an endpoint of its own with that **Unit id**, and
+**Shared connections** as described above.

@@ -38,8 +38,9 @@ The optional suffix sets the register type: `u16` (default), `i16`, `u32`, `i32`
 64-bit `u64`, `i64`, `f64` (energy counters, doubles). A second suffix sets the byte order of one
 point when it differs from the endpoint's: `HR:40011:f32:CDAB`.
 
-Not sure where a value starts or which byte order the meter uses? **Read registers** in the editor
-shows the registers in all four orders side by side: see [Finding the byte order](../byte-order/).
+Not sure where a value starts or which byte order the meter uses? Save the endpoint and open its
+**Troubleshoot** tab: the **Registers** panel shows the registers in all four orders side by side,
+see [Finding the byte order](../byte-order/).
 
 Protocol Bridge merges neighbouring addresses into one read request (**Max gap to merge reads**,
 **Registers per read request**), so a long point list stays fast.
@@ -57,6 +58,8 @@ raise the value, it does not handle several requests at once: set it back to `1`
 Several meters behind one Modbus TCP gateway, each with its own **Unit id**? Add one endpoint per
 meter and set **Shared connections** on each, so they share a few connections to the gateway
 instead of opening one each: see [Many Modbus devices behind one gateway](../modbus-gateway/).
+Not sure which unit ids are in use? The **Unit ids** panel on the **Troubleshoot** tab lists the
+ones that answer: see [Find the unit ids that answer](../modbus-gateway/#find-the-unit-ids-that-answer).
 
 ## Siemens S7 PLC
 

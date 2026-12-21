@@ -47,8 +47,11 @@ When a device does not answer, or a value or command does not arrive, open the e
 - the **AI report** puts the configuration, the check and the trace into one file for the AI
   assistant of your choice (or a colleague);
 - **Decode bytes** explains hex copied from a SCADA log or another tool;
-- **Registers** (Modbus TCP) reads a range of registers and shows them in all four byte orders:
-  see [Finding the byte order](../byte-order/).
+- **Registers** (Modbus TCP clients) reads a range of registers and shows them in all four byte
+  orders, and turns a value into a point: see [Finding the byte order](../byte-order/);
+- **Unit ids** (Modbus TCP clients) lists the unit ids that answer at the endpoint's address,
+  for example the devices behind a gateway: see
+  [Find the unit ids that answer](../modbus-gateway/#find-the-unit-ids-that-answer).
 
 Every TCP protocol has the TCP part of the check; **IEC 60870-5-104**, **Modbus TCP**,
 **Siemens S7**, **DNP3**, **OPC UA** and **OPC XML-DA** also have their protocol steps and the
