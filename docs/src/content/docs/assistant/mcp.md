@@ -236,7 +236,7 @@ and it sees only the tools its client may call.
 | `list_deployments` | Deployed versions with who, when and result (central) | Read |
 | `get_central_configuration` | Central's exposure rules, northbound settings and thresholds (central) | Read |
 | `get_data_access_summary` | Access groups, grants and members by name, no credentials (central) | Read |
-| `get_values` | Current value, quality and age of an endpoint's points | Live values |
+| `get_values` | Current value, quality (`Good`, `Uncertain` or `Bad`, with its [conditions](../../concepts/#quality)) and age of an endpoint's points; can list only the good, the uncertain or the bad ones | Live values |
 | `get_endpoint_status` | State, health, last error, reconnects, connected clients | Live values |
 | `get_link_status` | The link to central (gateway, desktop), including local changes and the *Local edits* state | Live values |
 | `get_gateway_status` | Online state and resource figures of a gateway (central) | Live values |

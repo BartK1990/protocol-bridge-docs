@@ -70,8 +70,8 @@ A heartbeat catches a device that is connected but no longer working.
 
 - **Device updates**: a point that the device keeps changing, a counter that grows or a boolean
   that flips. A side whose point does not change for the timeout counts as failed, even while its
-  connection is up. A counter that wraps to 0 counts as a change; a value with bad quality does
-  not. For a polled protocol, make the timeout at least three poll intervals.
+  connection is up. A counter that wraps to 0 counts as a change; a bad or uncertain
+  value does not, a substituted one does. For a polled protocol, make the timeout at least three poll intervals.
 - **Gateway writes**: Protocol Bridge writes a point on a period, so the PLC or RTU knows its
   master is alive. A **counter** grows by 1 with each write and wraps to 0 after the maximum you
   set, or after 32767; a **toggle** alternates, starting with *true*. Write on **both sides**, so
