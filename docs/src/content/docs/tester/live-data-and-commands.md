@@ -148,20 +148,31 @@ mapping. An OPC UA server endpoint also shows the variable as not writable.
 The points table works like a spreadsheet for the same value in many cells, for example one type
 for twenty points. So do the Mappings and Calculations tables.
 
+A click selects a cell. To edit it, click it again, double-click it or just type.
+
 1. Click a cell and press **Ctrl+C** (**Cmd+C** on macOS) to copy its value. A value copied
    from a spreadsheet works too.
-2. Hold **Shift** and click another cell, or press **Shift+↑/↓/←/→**, to select every cell
-   between the two. The toolbar shows how many cells are selected.
+2. Drag over the cells to fill. Or click the first one, then hold **Shift** and click the last
+   one or press **Shift+↑/↓/←/→**. The toolbar shows how many cells are selected.
 3. Press **Ctrl+V** to put the value into every selected cell, or **Delete** to clear them.
    **Ctrl+X** copies the cells, then clears them.
+
+Checkboxes work the same way: a click on the box toggles it, dragging or **Shift+click** selects
+cells without toggling them, and **Space** ticks or clears all the selected ones.
+
+You can also copy several cells. Paste them on one cell to fill the cells from there, or into a
+selection to repeat them over it.
 
 Cells that cannot be edited (a read-only column, a removed row) keep their value, and the table
 says how many. A value that a list column does not offer, such as an unknown type, is refused,
 and nothing changes. The edits are pending changes like any other: **Ctrl+Z** takes a whole paste
 back in one step, and **Review and apply** saves them.
 
-To remove rows, tick their boxes (or press **Space** on a row) and press **Delete**. Pasting
-several rows and columns copied from a spreadsheet still adds them as new rows.
+To remove rows, tick their boxes (or press **Space** on a row) and press **Delete**.
+
+To add rows from a spreadsheet, copy them there, click one cell of the table and press
+**Ctrl+V**. With several cells selected, the values go into those cells instead. **Paste rows…**
+in the **⋯** menu always adds rows.
 
 ### Tree view (OPC UA server)
 

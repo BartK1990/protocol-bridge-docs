@@ -47,7 +47,7 @@ the changes at once.
 
 1. Under **Data flow** in the explorer, open **Mappings** and click **Add row**. A new row
    appears, marked **new**.
-2. Fill in its cells (click a cell, choose or type the value, press **Enter**):
+2. Fill in its cells (double-click a cell, choose or type the value, press **Enter**):
    - **Source endpoint**: `Simulator`, **Source address**: `*` (every point of the source);
    - **Target endpoint**: `IEC 104 server`. Leave **Target address** empty: every point keeps
      its address on the server.
