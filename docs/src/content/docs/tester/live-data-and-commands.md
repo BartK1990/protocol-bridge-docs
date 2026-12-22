@@ -54,7 +54,7 @@ their Troubleshoot tab shows the [clients connected to them](../troubleshoot/#co
 | Name | the point's description, if it has one (see *Names* below); a long name is cut, the whole name is its tooltip. A lock before it marks a [read-only point](#read-only-points) |
 | Type | `Boolean`, `DoublePoint`, `Integer`, `Float`, `Counter` or `Bitstring` |
 | Value | the latest value; `—` for a defined point that has not been received yet |
-| Quality | **Good**, or the quality bits such as **IV** (invalid) or **NT** (not topical); then the value's flags as small labels (see *Flags* below). For a bad point also why, and when it was last good |
+| Quality | the quality in the protocol's own words, such as **Good**, **Bad: not found** or *BadNoCommunication*, or as quality bits such as **IV** (invalid); its tooltip says whether that is Good, Uncertain or Bad, and [why](../../concepts/#quality); then the value's flags as small labels (see *Flags* below). For a bad point also why, and when it was last good |
 | Time | the device's time stamp, or the time the value arrived |
 | Age | how fresh the value is (client endpoints, see below) |
 | Trend | the recent history of the value, and **Add to trend**, which puts the point on a [trend](../trends/) (the table's toolbar does it for the selected rows) |
@@ -74,7 +74,7 @@ apart from a value that just does not change.
 
 ### Why a point is bad
 
-Under a bad point's quality the table shows the reason in the device's terms, for example
+Under the quality of a point that is not plainly good the table shows the reason in the device's terms, for example
 *Modbus exception: Illegal data address* for a register the device does not have, *object does
 not exist* for a missing S7 data block, *BadNodeIdUnknown* for an OPC UA variable the server does
 not know, *Bad: Comm Failure* for an OPC DA item or *Flags from the outstation: COMM_LOST* for a
@@ -84,8 +84,8 @@ point was last good: *last good 12:38:02 (1 min ago)*, or *no good value since t
 ### Flags
 
 Some devices say more about a value than good or bad. These facts are shown as small labels
-next to the quality; hover over a label for its meaning. A value with flags but no quality bits
-is still **good**: mappings, calculations, the health tiles and *Age* treat it like any good
+next to the quality; hover over a label for its meaning. A value with flags and nothing against
+its quality is still **good**: mappings, calculations, the health tiles and *Age* treat it like any good
 value.
 
 | Flag | Meaning |
@@ -179,7 +179,8 @@ browser.
 The filter row right above the points narrows the table. Type in the **Find** box to find points
 by address, name, description or type in a long list. The **Show** list (**All**, **Bad quality**,
 **Changed < 10 s**, **Read-only**, each with its count) keeps the points that need attention, the
-ones that are moving, or the read-only ones. **Column filters** adds a filter under each header;
+ones that are moving, or the read-only ones. *Bad quality* lists every point
+that is not Good, uncertain ones included; a substituted value is good. **Column filters** adds a filter under each header;
 the Quality filter also finds flags (`test`). **Refresh all** on the toolbar asks the device for
 all its values again (for IEC 104 this is a general interrogation). **Stop** and **Start** on the
 toolbar disconnect and reconnect the endpoint.

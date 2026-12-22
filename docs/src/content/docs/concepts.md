@@ -33,8 +33,46 @@ Points are protocol-neutral, so a value read over IEC 104 can be published over 
 | `Float` | measured values |
 | `Bitstring` | 32 bits |
 
-Quality follows IEC 104: **IV** invalid, **NT** not topical, **SB** substituted, **BL** blocked,
-**OV** overflow.
+### Quality
+
+Every value is **Good**, **Uncertain** or **Bad**, whatever protocol it came from. A bad value must
+not be used; an uncertain one is probably usable, but the device or the connection has a doubt about
+it. **Conditions** say why:
+
+| Condition | Meaning |
+|---|---|
+| not yet read | nothing has been received since the start |
+| no communication | the device cannot be reached; the value is the last one received |
+| not found | the address or item does not exist on the device |
+| stale | the value was not updated |
+| out of service | the value is blocked or taken out of service |
+| substituted | a person or another source set the value; on its own it still counts as good |
+| over range | the value is beyond its range |
+
+The **Quality** column shows the quality in the protocol's own words, such as *BadNodeIdUnknown* for
+OPC UA. Behind them are the quality bits of IEC 104, which mappings carry from one protocol to
+another: **IV** invalid, **NT** not topical, **SB** substituted, **BL** blocked, **OV** overflow.
+
+An OPC UA status code stays exactly as the device sent it, for example *BadSensorFailure*, when the
+value goes on to an OPC UA client, through a gateway's OPC UA server or through central's. A mapping
+that calculates a new value (a scale or an offset) sends the nearest general code instead.
+
+Central's data access gives the same three words and conditions, over REST and in its JSON
+messages over MQTT:
+
+```json
+{ "type": "Integer", "value": 0, "quality": "Bad", "conditions": ["notFound"],
+  "reason": "Illegal data address (exception 2)",
+  "timestamp": "2026-10-29T10:15:00.123Z", "receivedAt": "2026-10-29T10:15:00.180Z" }
+```
+
+`conditions` and `reason` are left out when there is nothing to say. The names are `notYetRead`,
+`noCommunication`, `notFound`, `stale`, `outOfService`, `substituted` and `overRange`; more can be
+added, so accept names you do not know. While a gateway or endpoint is offline, its points keep
+their last value as `Bad` with `noCommunication`. In Sparkplug B the metric property `Quality` is
+`192` for good, `64` for uncertain and `0` for bad.
+
+### Names and flags
 
 A point can also have a **name**, a description such as *Feeder 3 active power*. You write it,
 or the device proposes it (an IEC 61850 description, an OPC UA DisplayName). The name is only a
