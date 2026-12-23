@@ -87,8 +87,8 @@ at the bottom shows central's connection to the broker and how many gateways are
 turns red while central has lost the broker. While central is unreachable, the gateway keeps
 working and buffers values on disk; they are sent when the connection is back.
 
-<Image src={gatewayLight} alt="Central: the explorer with two gateways, and a gateway's page with its endpoint's health and live values" class="dark:sl-hidden" />
-<Image src={gatewayDark} alt="Central: the explorer with two gateways, and a gateway's page with its endpoint's health and live values" class="light:sl-hidden" />
+<Image src={gatewayLight} alt="Central: the explorer with two gateways, and a gateway's page with its resources, and its endpoint's health and live values" class="dark:sl-hidden" />
+<Image src={gatewayDark} alt="Central: the explorer with two gateways, and a gateway's page with its resources, and its endpoint's health and live values" class="light:sl-hidden" />
 
 ## Names and flags in central
 
@@ -129,13 +129,15 @@ endpoints, mappings and calculation groups are listed in the explorer under the 
 gateway checks it.
 
 **Deploy as version** on the toolbar first shows what the deployment does to each endpoint and
-asks for a comment; **Deploy** then signs the version and announces it. The gateway downloads
+asks for a comment; **Deploy** then signs the version and announces it. If the gateway runs a
+configuration that central has not deployed, as before its first deployment, the panel says that
+the version replaces it, and the button reads **Deploy anyway**. The gateway downloads
 it, verifies the signature and checksum, and applies it as a whole. Central shows each version
 as sent, applied or rejected; a version's page rolls back to it (**Roll back to this version**)
 or copies it into the draft (**Edit from this version**).
 
-<Image src={deployLight} alt="Central: a gateway's draft with its endpoints and calculation group in the explorer, and the deployment's effect and comment before Deploy" class="dark:sl-hidden" />
-<Image src={deployDark} alt="Central: a gateway's draft with its endpoints and calculation group in the explorer, and the deployment's effect and comment before Deploy" class="light:sl-hidden" />
+<Image src={deployLight} alt="Central: a gateway's draft with its endpoints and calculation group in the explorer, and what version 1 changes on the gateway, with the comment and the Deploy anyway button" class="dark:sl-hidden" />
+<Image src={deployDark} alt="Central: a gateway's draft with its endpoints and calculation group in the explorer, and what version 1 changes on the gateway, with the comment and the Deploy anyway button" class="light:sl-hidden" />
 
 ### Local changes on the gateway
 
