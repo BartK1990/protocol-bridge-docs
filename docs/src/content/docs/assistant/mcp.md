@@ -152,6 +152,19 @@ Where the file lives and how a client names these fields differs between clients
 check your client's documentation. A client that only offers sign-in through OAuth cannot connect:
 Protocol Bridge uses bearer tokens only.
 
+## Let the assistant read this documentation
+
+An assistant that can open web pages answers better from this documentation than from memory. It is
+published as Markdown for that purpose:
+
+| File | Use it for |
+|---|---|
+| [`llms.txt`](../../llms.txt) | The list of all pages with a one-sentence summary. Give the assistant this address, and it opens the pages it needs. |
+| [`llms-full.txt`](../../llms-full.txt) | Every page in one file, to attach to a chat or a project when the assistant cannot open web pages. |
+
+Every page is also available as Markdown on its own: add `index.md` to the page's address. None of
+this needs the MCP server.
+
 ## Review the proposals
 
 **Proposed changes** (on a gateway or the desktop app, in the System group; in central, on the
