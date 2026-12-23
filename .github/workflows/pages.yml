@@ -41,6 +41,7 @@ jobs:
           npm ci
           npm run build
           cp -r dist ../site/docs
+          cp dist/llms.txt ../site/llms.txt
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}

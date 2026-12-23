@@ -22,7 +22,10 @@ site/
 docs/                        Starlight documentation
   astro.config.mjs           title, sidebar, base path (SITE_BASE + /docs)
   src/content/docs/          the pages (Markdown): concepts, tester/*, gateway/*
+  src/sections.mjs           the sidebar's groups, also the order of llms.txt
+  src/markdown.ts, src/pages/  the Markdown version of the pages for AI assistants
   src/styles/brand.css       brand colours
+  scripts/check-markdown.mjs checks that version after every build
 scripts/release-partial.sh   writes partials/release.html from the latest GitHub release
 .github/workflows/pages.yml  publishes site/ to GitHub Pages
 ```
@@ -44,12 +47,26 @@ cd docs && npm install && npm run dev        # http://localhost:4321/protocol-br
 To see it under the website as it is published, build it into `site/docs/` (ignored by git):
 
 ```bash
-(cd docs && npm run build && rm -rf ../site/docs && cp -r dist ../site/docs)
+(cd docs && npm run build && rm -rf ../site/docs && cp -r dist ../site/docs && cp dist/llms.txt ../site/)
 cd site && python3 -m http.server 8000       # http://localhost:8000/docs/
 ```
 
 Add a page by creating a Markdown file in `docs/src/content/docs/tester/` or `.../gateway/`; the
 sidebar lists it by itself (`sidebar.order` in the front matter sets the position).
+
+## Documentation for AI assistants
+
+The build also writes the documentation as Markdown: `docs/llms.txt` (an index of the pages in the
+[llms.txt](https://llmstxt.org) format, also published at the website's root), `docs/llms-full.txt`
+(every page in one file) and an `index.md` next to every page. They are made from the pages
+themselves, so there is nothing to keep up to date by hand. `npm run build` fails when:
+
+- a page has no `description`, or is in no group of `docs/src/sections.mjs` (a new directory of
+  pages gets a group there);
+- an `.mdx` page uses a component that `docs/src/markdown.ts` cannot write as Markdown: add a rule
+  for it there;
+- a page is missing from one of the files, their order differs from the sidebar, or a link in the
+  Markdown leads to a page that does not exist.
 
 ## Protocol lists
 
