@@ -17,7 +17,7 @@ starting a trace:
 |---|---|
 | Connection | *Online for 2 h 5 min*, since when, and how many times the connection was lost since the endpoint started. While not online: the state (*Connecting*, *Stopped*) and why. |
 | Last update | how long ago the device last delivered data, changed or not: a completed poll, or a received message. For a polling protocol also the poll interval and how long the last poll cycle took. More than three poll intervals without a poll is marked **stale**. |
-| Points | how many points there are, how many are good and bad, and how many changed in the last 10 s. |
+| Points | how many points there are, how many are good and bad, how many have an [observation](../data-watch/) of the data watch, and how many changed in the last 10 s. |
 | Errors | while an error goes on (the same Modbus exception every poll, for example): *Failing for 2 min*, with its message and when it started. Otherwise how many errors began in the last 10 minutes and when the last one was. **Show frames** opens the [Troubleshoot](../troubleshoot/) tab. |
 
 Errors are exceptions, timeouts, negative confirmations, refused or unanswered commands and lost
@@ -189,8 +189,9 @@ browser.
 
 The filter row right above the points narrows the table. Type in the **Find** box to find points
 by address, name, description or type in a long list. The **Show** list (**All**, **Bad quality**,
-**Changed < 10 s**, **Read-only**, each with its count) keeps the points that need attention, the
-ones that are moving, or the read-only ones. *Bad quality* lists every point
+**Changed < 10 s**, **Read-only**, **Observations**, each with its count) keeps the points that need
+attention, the ones that are moving, the read-only ones, or the ones the [data watch](../data-watch/)
+says something about. *Bad quality* lists every point
 that is not Good, uncertain ones included; a substituted value is good. **Column filters** adds a filter under each header;
 the Quality filter also finds flags (`test`). **Refresh all** on the toolbar asks the device for
 all its values again (for IEC 104 this is a general interrogation). **Stop** and **Start** on the

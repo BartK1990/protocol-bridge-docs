@@ -42,6 +42,7 @@ container.
 | `Folder` | `local-gateway` in central's data folder (`/data/local-gateway` in Docker) | Its configuration, link settings, key, certificates and offline buffer |
 | `AllowRemoteControl` | `false` | Accept commands from central's operators |
 | `BufferMaxMb` | `100` | Values kept on disk while central's broker is unreachable |
+| `Watch` | `On` | `Off` turns the [data watch](../../tester/data-watch/) off for the whole local gateway |
 
 `AllowRemoteControl` and `BufferMaxMb` are central settings on purpose: as on any gateway,
 allowing commands is decided by whoever installs the machine, and nobody can change it from the

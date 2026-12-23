@@ -112,6 +112,12 @@ as Sparkplug metrics under `Health/`; to keep the link's traffic low, the gatewa
 to them at most once every 5 seconds per endpoint, so the *Last update* tile in central can be up
 to 5 seconds behind the gateway's. The page is read-only, like the rest of it.
 
+## Data quality in central
+
+When the [data watch](../../tester/data-watch/) is on for an endpoint, the gateway's page in central shows its
+observations, such as *frozen* or *spike*, and the page **Data quality** lists the points that have one across
+all gateways.
+
 ## Trends in central
 
 **Trends** in central's explorer draws points of any gateways on one live chart, with the same

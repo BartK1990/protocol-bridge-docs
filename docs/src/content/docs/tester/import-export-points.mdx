@@ -85,8 +85,9 @@ An endpoint with no configured or transferable discovered points exports a heade
 | `byteOrder` | Modbus only. Optional `ABCD`, `CDAB`, `BADC` or `DCBA` for 32- and 64-bit points; `AB` (as is) or `BA` (bytes swapped) for 16-bit points. Leave it empty to use the endpoint's selected order. |
 | `commandOnly`, `commandKind`, `details` | IEC 104 only, optional. `commandOnly` is `true` for a point that only takes commands (no monitored value); `commandKind` is the command TypeID sent to the point, such as `C_SE_NC_1`; `details` holds the point's extra attributes, such as the command qualifier, as compact JSON (`{"qualifier":1}`). Export writes them as the point editor shows them. |
 | `name` | Optional column, every protocol. The point's name, up to 255 characters. |
-| `description` | Optional column, every protocol. Free text about the point, up to 1024 characters; it may span lines (quote the field). Export writes `name`, `description` and `readOnly` last. |
+| `description` | Optional column, every protocol. Free text about the point, up to 1024 characters; it may span lines (quote the field). Export writes `name`, `description`, `readOnly` and the `watch…` columns last. |
 | `readOnly` | Optional column, every protocol. `true` marks the point read-only: no command is sent to it (see [Read-only points](../live-data-and-commands/#read-only-points)). `false` clears the mark. |
+| `watchMin`, `watchMax`, `watchFrozenAfterS`, `watchConstant`, `watchOff` | Optional columns, client endpoints of every protocol. The point's [data watch](../data-watch/#settings-of-a-point) settings: its limits, its own time for *frozen*, and `true` for a constant value or a point that is not watched. |
 
 **Names in an import.** A file without the `name` column leaves the names of the points it
 updates as they are. With the column, an empty cell clears a point's name and text replaces it.
@@ -101,6 +102,9 @@ empty cell, leaves a point's mark as it is; `true` sets it and `false` clears it
 case). Anything else is refused with the record number. Export writes `true` for a read-only
 point and leaves the cell empty otherwise. An OPC UA or XML-DA client that browses marks the
 variables the server reports as not writable.
+
+**Data watch settings in an import.** A file without a `watch…` column leaves that setting of the
+points as it is. With the column, an empty cell clears it.
 
 The generic `type` and the `nativeType` describe different things. For example, Modbus `Float`
 can use the native encoding `f32` or `f64`. The two fields must agree with each other and with
