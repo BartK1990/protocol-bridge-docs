@@ -1,0 +1,135 @@
+---
+title: Data watch
+description: Let Protocol Bridge point out values that look wrong although their quality is good, such as frozen, implausible or chattering ones.
+sidebar:
+  order: 3.3
+---
+
+import { Image } from 'astro:assets';
+import liveLight from '../../../assets/screens/data-watch-live-light.webp';
+import liveDark from '../../../assets/screens/data-watch-live-dark.webp';
+import settingsLight from '../../../assets/screens/data-watch-settings-light.webp';
+import settingsDark from '../../../assets/screens/data-watch-settings-dark.webp';
+import centralLight from '../../../assets/screens/data-watch-central-light.webp';
+import centralDark from '../../../assets/screens/data-watch-central-dark.webp';
+
+A value can be wrong while every protocol says it is good: a transducer stuck at its last reading, a
+sensor that jumps to 0 and back, a breaker position that toggles all the time, a device whose clock is
+an hour off. The **data watch** compares each value with its own recent behaviour and shows what it
+finds as **observations** next to the value.
+
+<Image src={liveLight} alt="Live data of a watched endpoint: observation labels next to the quality of three points" class="dark:sl-hidden" />
+<Image src={liveDark} alt="Live data of a watched endpoint: observation labels next to the quality of three points" class="light:sl-hidden" />
+
+:::note[Observations change nothing]
+An observation is a hint for a person. It never changes the value, its quality or its flags, and it is not
+an alarm. Mappings, calculations, server endpoints, the connection health and the data that other systems
+read are the same with the watch on and off.
+:::
+
+## Turn it on
+
+The watch is **off** until you turn it on, also for new endpoints. It works for client endpoints of every
+protocol.
+
+1. Open the endpoint and go to its **Settings** tab.
+2. In **Data watch**, tick **Enable data watch**.
+3. Keep the settings, or change them, and save. This does not reconnect the endpoint.
+
+For calculated values, open **Calculations**, select the group and click **Data watch**.
+
+<Image src={settingsLight} alt="The Data watch section of the endpoint settings, turned on" class="dark:sl-hidden" />
+<Image src={settingsDark} alt="The Data watch section of the endpoint settings, turned on" class="light:sl-hidden" />
+
+The pictures on this page use shorter times than the defaults, so that the example shows something quickly.
+
+## The observations
+
+| Observation | It means | For | It goes away |
+|---|---|---|---|
+| **frozen** | the value has not changed for a long time, one hour by default, while the endpoint was online and updated | `Float` points; other numbers when they have their own **Frozen after** | when the value changes, or the endpoint goes offline |
+| **out of limits** | the value is below the minimum or above the maximum you set for the point | numbers with a limit | when the value is within its limits again |
+| **spike** | the value made a change much larger than its usual ones, 20 times by default | `Float` and `Integer` points | 10 minutes after the last spike |
+| **chattering** | the state changed more than 30 times in a minute | `Boolean` and `DoublePoint` points | after a minute at or below that |
+| **quality flapping** | the quality went between good and not good more than 6 times in 10 minutes | every point | after 10 minutes at or below that |
+| **time skew** | the device's time stamps are more than 5 minutes away from the time of reception, three values in a row: its clock may be wrong | points whose protocol and device send a time stamp | after three values in a row with a correct time |
+
+Hover over a label to read its meaning.
+
+### Learning usual changes
+
+What counts as a spike depends on the point, so each point is learned first. **Spike** reports nothing until
+the point has changed 64 times **and** one hour has passed. Meanwhile the point's details show *Learning usual
+changes* with the progress, for example *17 of 64 changes, 21 min left*. A point that rarely changes may stay
+in learning for a long time; that is not an error.
+
+Learning starts again when Protocol Bridge restarts and when the point's watch settings change. A lost
+connection does not restart it. The other observations need no learning.
+
+## Settings of an endpoint
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Frozen after (s) | 3600 | seconds without a change; `0` turns *frozen* off |
+| Spike factor | 20 | how many times larger than the usual change; at least 1, `0` turns *spike* off |
+| Spike learning time (s) | 3600 | the shortest learning time; 64 changes are always needed too |
+| Max changes a minute | 30 | more than this is *chattering*; `0` turns it off |
+| Max clock difference (s) | 300 | more than this is *time skew*; `0` turns it off |
+| Quality flapping | on | |
+
+## Settings of a point
+
+Select the point on Live data and set them under **Data watch** in its details, or when you add points. A
+calculation has the same fields for its result.
+
+| Setting | Meaning |
+|---|---|
+| Minimum limit, Maximum limit | the values between which the point is plausible; numbers only |
+| Frozen after (s) | this point's own time instead of the endpoint's |
+| Constant | the value is not expected to change, like a setpoint or a nameplate value: it is never *frozen* |
+| Do not watch | nothing is watched on this point |
+
+For many points, use the [CSV columns](../import-export-points/#prepare-the-csv) `watchMin`, `watchMax`,
+`watchFrozenAfterS`, `watchConstant` and `watchOff`.
+
+## Find the points
+
+Choose **Observations** in the **Show** list above the points. The list shows how many points have one, and
+so does the **Points** tile on the **Troubleshoot** tab. The filter under the **Quality** header also finds an
+observation by its name.
+
+## In central
+
+A gateway connected to [central](../../gateway/connect-to-central/) sends its observations along. The
+gateway's page shows the same labels and has the filter **Only with observations**. The page **Data quality**
+lists the points with observations of **all** gateways, with the time since they have them. Click a column to
+sort by it.
+
+<Image src={centralLight} alt="Central's Data quality page listing points with observations of two gateways" class="dark:sl-hidden" />
+<Image src={centralDark} alt="Central's Data quality page listing points with observations of two gateways" class="light:sl-hidden" />
+
+The page also names the gateways that cannot say anything: *Not watched* when the watch is turned off for the
+whole gateway, *No data watch* when the gateway's version is too old for it. A gateway that is offline keeps
+its last known observations, marked *offline*.
+
+## When to turn it off
+
+- **A point reports only changes beyond a deadband**, or its process really stands still. Then *frozen* is
+  expected. Mark the point as **Constant**, or give it a longer **Frozen after**.
+- **A state changes often by design**, for example a heartbeat or a pump that runs in short cycles. Raise
+  **Max changes a minute**, or tick **Do not watch** on that point.
+- **The hardware is small, or there are very many points.** The watch needs some memory and processor time
+  for each watched point, and none when it is off. You can turn it off for the whole gateway, whatever the
+  endpoints say. Set this in the gateway's `appsettings.json` and restart it:
+
+  ```json title="appsettings.json"
+  {
+    "ProtocolBridge": { "Watch": "Off" }
+  }
+  ```
+
+  Start the tester with `--ProtocolBridge:Watch=Off` for the same. A runtime that you start yourself takes the
+  option `--watch off`. For
+  [central's local gateway](../../gateway/local-gateway/), set `Watch` to `Off` in its settings.
+
+  The endpoints keep their settings. Live data then says *Data watch is turned off on this gateway*.
