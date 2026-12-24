@@ -1,0 +1,124 @@
+---
+title: Test bench mode
+description: Let an AI assistant change and control Protocol Bridge live as one part of a test bench, and simulate communication faults, always clearly marked.
+sidebar:
+  order: 2
+---
+
+import { Image } from 'astro:assets';
+import benchLight from '../../../assets/screens/test-bench-light.webp';
+import benchDark from '../../../assets/screens/test-bench-dark.webp';
+
+On a test bench, an assistant often drives the whole setup: it starts the system under test, sends
+it data and checks how it reacts. In **test bench mode**, Protocol Bridge is one part of that setup.
+The assistant adds and changes endpoints, starts and stops them, and simulates communication faults,
+at once and without a person's review for each step.
+
+The Gateway and the desktop app have it. Central does not, but always knows and shows which of its
+gateways are in the mode.
+
+:::caution
+Use it on a test bench, never in operation. While the mode is on, values may be simulated and the
+configuration may change at any moment.
+:::
+
+<Image src={benchLight} alt="The Test bench page: the TEST BENCH MODE badge in the top bar with one simulated fault, the violet background, the switches, a fault that delays the values of an endpoint, and the form that starts another" class="dark:sl-hidden" />
+<Image src={benchDark} alt="The Test bench page: the TEST BENCH MODE badge in the top bar with one simulated fault, the violet background, the switches, a fault that delays the values of an endpoint, and the form that starts another" class="light:sl-hidden" />
+
+## Turn it on
+
+1. Open **System > Test bench** and press the switch.
+2. The confirmation says what the mode allows and names the client endpoints that could receive
+   commands. **Allow commands to devices** is off at first: turn it on only when every device the
+   endpoints connect to may be operated.
+3. **Turn on**. The running configuration is kept as the **baseline**, to go back to. The MCP server
+   is turned on if it was off, and turned off again with the mode.
+4. **Create a Test bench client** and copy its token into the assistant, as described in
+   [Using an AI assistant over MCP](../mcp/#connect-an-assistant). Clients with the access levels
+   *Read* and *Read and propose* gain nothing from the mode.
+
+Only a person can turn the mode, the MCP server and *Allow commands to devices* on or off, on this
+page. No tool does it.
+
+The mode stays on over a restart, until a person turns it off. To forbid it on an installation, set
+`ProtocolBridge:TestBench` to `Off` in the
+[application settings](../../gateway/install/#application-settings).
+
+## How you see it
+
+- **TEST BENCH MODE** is in the top bar of every page and every separate window, with the number of
+  simulated faults. It leads to the *Test bench* page.
+- The background of the application is violet instead of grey.
+- An endpoint with a simulated fault is marked **sim** in the explorer and on the overview, and its
+  own page names the fault, so that nobody looks for a real problem.
+- The *Test bench* page lists the last 1,000 calls of assistants that changed or tried to change
+  something: when, which client, what and the result.
+
+## What the assistant can do
+
+These tools are listed only while the mode is on, and only for a client with the access level
+*Test bench*. It can also use every tool for reading, live values and proposals.
+
+| Tool | Does |
+|---|---|
+| `get_test_bench` | The state of the mode, the active faults, and whether the configuration differs from the baseline |
+| `apply_changes` | Adds, changes and removes endpoints, points, mappings and calculations. All of the changes or none; `dryRun` only checks |
+| `start_endpoint`, `stop_endpoint`, `restart_endpoint`, `refresh_endpoint` | Controls an endpoint |
+| `switch_redundancy` | Switches a redundant endpoint to its other side |
+| `send_command` | Sends a command to a device, only while *Allow commands to devices* is on |
+| `publish_values` | Sets values of a server endpoint |
+| `set_fault`, `clear_fault`, `clear_all_faults` | Starts and ends simulated faults |
+| `wait_for` | Waits up to 30 s until an endpoint has a state, or a point a value or quality |
+| `restore_baseline` | Ends every fault and applies the baseline; the mode stays on |
+
+Secrets stay out of reach, as always: the assistant never reads or sets a password, key or token. It
+cannot change MCP clients, certificates or the link to Central. When Central blocks local edits of a
+gateway, `apply_changes` is refused there; control and faults still work.
+
+An example of what to ask for:
+
+> Add a Modbus client for the controller at 10.0.0.5 with these 12 registers and map them to the SCADA
+> server. When all are good, disconnect it for 20 seconds and check that the SCADA shows the values as
+> bad, and as good again afterwards.
+
+## Simulated faults
+
+Start one on the *Test bench* page or let the assistant do it. With **Ends after** it ends by itself.
+Every fault also ends with **End**, when the mode is turned off, and when the runtime restarts.
+
+| Fault | What happens |
+|---|---|
+| Disconnect | The connection is really closed, and a server closes its port. On a redundant endpoint one side can be chosen |
+| Flap: disconnect again and again | Disconnected and connected again, repeated, with the times you set |
+| Freeze values | New values are dropped; the last ones stay and grow old |
+| Delay values | Every value arrives later, by up to a minute |
+| Lose some values | A share of the value changes is dropped |
+| Change the quality | All or some points are good, uncertain or bad |
+| Override one value | A point has the value you give, whatever the device sends |
+| Answer commands with an error | Commands are answered as rejected, timed out or not connected, and go nowhere |
+| Cut the link to Central | The gateway is offline at Central. Values are buffered and arrive afterwards |
+
+A mapping passes a fault on: when a client endpoint is disconnected, the server endpoint it feeds
+shows its points as bad, as it would with a real fault.
+
+## Turn it off
+
+Press the switch again. Every fault ends. When the configuration was changed, the page shows what is
+different from the baseline and asks: **Restore the configuration from before** or **Keep the current
+configuration**. A configuration that Central deployed while the mode was on is the new baseline.
+
+## In Central
+
+A gateway tells Central when it is in test bench mode. Central shows:
+
+- a **Test bench** badge next to the gateway's name, and the number of such gateways above the list;
+- a banner on the gateway's page: since when, how many faults are active, and that its data must not
+  be used for operation. When a simulated fault cut the link, it says so instead of leaving you with
+  an unexplained offline gateway;
+- a warning before a deployment, because it replaces the configuration that is being tested;
+- an entry in the audit log when the mode was turned on and off.
+
+A gateway that goes offline in the mode keeps its badge until it reports that the mode has ended. The
+monitoring API and the metrics have the state too, for alerts of your own. Central passes the values
+of such a gateway on to its data access clients unchanged and unmarked, because a bench often tests
+exactly that path.
