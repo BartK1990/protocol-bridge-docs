@@ -8,6 +8,8 @@ sidebar:
 import { Image } from 'astro:assets';
 import benchLight from '../../../assets/screens/test-bench-light.webp';
 import benchDark from '../../../assets/screens/test-bench-dark.webp';
+import centralLight from '../../../assets/screens/central-test-bench-light.webp';
+import centralDark from '../../../assets/screens/central-test-bench-dark.webp';
 
 On a test bench, an assistant often drives the whole setup: it starts the system under test, sends
 it data and checks how it reacts. In **test bench mode**, Protocol Bridge is one part of that setup.
@@ -117,6 +119,9 @@ A gateway tells Central when it is in test bench mode. Central shows:
   an unexplained offline gateway;
 - a warning before a deployment, because it replaces the configuration that is being tested;
 - an entry in the audit log when the mode was turned on and off.
+
+<Image src={centralLight} alt="A gateway in test bench mode in Central: the Test bench badge next to its name in the explorer and in the page title, and the banner that says since when, that one fault is active, and not to use its data for operation" class="dark:sl-hidden" />
+<Image src={centralDark} alt="A gateway in test bench mode in Central: the Test bench badge next to its name in the explorer and in the page title, and the banner that says since when, that one fault is active, and not to use its data for operation" class="light:sl-hidden" />
 
 A gateway that goes offline in the mode keeps its badge until it reports that the mode has ended. The
 monitoring API and the metrics have the state too, for alerts of your own. Central passes the values
