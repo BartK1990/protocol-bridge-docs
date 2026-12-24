@@ -45,7 +45,8 @@ To remove the service, run `C:\ProtocolBridge\scripts\uninstall-service.ps1` as 
 
 :::caution
 The gateway UI has no sign-in yet. Keep it bound to `localhost`, or put it behind a reverse
-proxy with authentication and TLS before you open it to the network.
+proxy with authentication and TLS before you open it to the network. It answers only to the
+names in `AllowedHosts` (see [Application settings](#application-settings)); add the proxy's name there.
 :::
 
 ## Open the firewall for server endpoints
@@ -78,6 +79,7 @@ Client endpoints connect outwards and need no inbound rule.
 
 | Setting | Default | Meaning |
 |---|---|---|
+| `AllowedHosts` | `localhost;127.0.0.1;[::1]` | the host names the web UI answers to, separated by `;`. Any other name gets *400 Bad Request* |
 | `ProtocolBridge:ConfigurationPath` | `%ProgramData%\ProtocolBridge\gateway.json` | the configuration file |
 | `ProtocolBridge:AutoStart` | `true` | start enabled endpoints when the service starts |
 | `ProtocolBridge:Runtime` | `Process` | `Process`: the gateway starts the protocol runtime itself. `Remote`: connect to a runtime that already runs (set `RuntimeUrl` and `RuntimeToken`) |

@@ -1,0 +1,17 @@
+# Pull requests only for dependencies with a known vulnerability and a fixed version: a limit of 0
+# turns the routine version updates off, not the security ones. Needs "Dependabot alerts" and
+# "Dependabot security updates" in the repository's settings (Advanced Security).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /docs
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+    groups:
+      npm-security: { applies-to: security-updates, patterns: ['*'] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+    groups:
+      actions-security: { applies-to: security-updates, patterns: ['*'] }

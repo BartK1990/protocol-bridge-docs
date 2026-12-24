@@ -1,0 +1,28 @@
+name: Dependency audit
+
+# Fails when a package of the documentation build has a known vulnerability: daily, because an
+# advisory can appear without any change here, and on pull requests that change the packages.
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  pull_request:
+    paths:
+      - docs/package.json
+      - docs/package-lock.json
+      - .github/workflows/audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Reads the lockfile only; nothing is installed or run.
+      - run: npm audit --package-lock-only --audit-level=moderate
+        working-directory: docs
