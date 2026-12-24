@@ -132,9 +132,9 @@ defaults; unknown fields are ignored.
 4. Restart the service: `Restart-Service ProtocolBridgeGateway`.
 
 :::tip
-Gateways connected to [central](../connect-to-central/) get their configuration from central
+Gateways connected to [Central](../connect-to-central/) get their configuration from Central
 instead: edited there, checked, signed and deployed with one click. Local changes are still
-possible unless central blocks them; they are reported to central and replaced by the next
-deployment unless taken into central's draft (see
-[Configurations from central](../connect-to-central/#configurations-from-central)).
+possible unless Central blocks them; they are reported to Central and replaced by the next
+deployment unless taken into Central's draft (see
+[Configurations from Central](../connect-to-central/#configurations-from-central)).
 :::

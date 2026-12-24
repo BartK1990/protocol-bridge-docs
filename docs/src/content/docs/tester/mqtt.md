@@ -10,7 +10,7 @@ protocol: a SCADA system feeding a cloud platform, energy meters, IoT gateways. 
 picks its own JSON shape. Protocol Bridge reads them with an **MQTT** client endpoint:
 you tell it, in the endpoint's settings, which field names the point, which holds the value and
 which hold the time stamp, quality and unit. The values become ordinary points, so you can map
-them to IEC 104, OPC UA or Modbus, use them in calculations, or send them to central.
+them to IEC 104, OPC UA or Modbus, use them in calculations, or send them to Central.
 
 The client is **read-only**: it subscribes and never publishes, and commands to its points are
 refused before anything is sent; the live data page offers no commands for its points. It speaks MQTT 3.1.1 and 5.0, with or without TLS.

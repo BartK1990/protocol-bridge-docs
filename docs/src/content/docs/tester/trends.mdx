@@ -13,8 +13,8 @@ import addDark from '../../../assets/screens/trend-add-dark.webp';
 
 A **trend** draws several points together on one live chart: a setpoint, the measured value and
 the valve position, or a breaker's state next to the current through it. The points can come from
-different endpoints and protocols, and in central from different gateways. The tester, the
-gateway and central have the same trend page.
+different endpoints and protocols, and in Central from different gateways. The tester, the
+gateway and Central have the same trend page.
 
 <Image src={trendLight} alt="A trend of four pens from two simulator endpoints: two on the left axis in kW, a counter on the right axis, an on/off point in the lane under the chart, and the tooltip with each pen's value, quality and time stamps" class="dark:sl-hidden" />
 <Image src={trendDark} alt="A trend of four pens from two simulator endpoints: two on the left axis in kW, a counter on the right axis, an on/off point in the lane under the chart, and the tooltip with each pen's value, quality and time stamps" class="light:sl-hidden" />
@@ -24,7 +24,7 @@ gateway and central have the same trend page.
 - **Trends** in the explorer lists the saved trends and the open ones not saved yet (marked
   `*`). **+** next to it opens a new, empty trend.
 - **Add to trend** on a points table puts points on a trend. It is on the table's toolbar for the
-  selected rows (*Add 2 to trend*) and on every row, next to the point's sparkline. In central's
+  selected rows (*Add 2 to trend*) and on every row, next to the point's sparkline. In Central's
   page of a gateway, every row has it, and above each endpoint's points it adds all shown points
   at once (narrow them with the filter first; a trend has up to 16 pens). The menu lists the open
   trends, the saved ones and **New trend**; the trend opens with the points added. A trend
@@ -34,7 +34,7 @@ gateway and central have the same trend page.
 <Image src={addLight} alt="The points table's toolbar with two rows selected: the Add 2 to trend menu, open, offering New trend" class="dark:sl-hidden" />
 <Image src={addDark} alt="The points table's toolbar with two rows selected: the Add 2 to trend menu, open, offering New trend" class="light:sl-hidden" />
 
-On the trend page, **Add pens** picks points from every endpoint (in central: every gateway),
+On the trend page, **Add pens** picks points from every endpoint (in Central: every gateway),
 grouped by endpoint, with a filter on the endpoint, address and name.
 
 ## Pens and axes
@@ -104,11 +104,11 @@ to 200,000 values per pen, within its window.
 - in the tester and the gateway in `trends.json`, next to the configuration file
   (`desktop.json` or `gateway.json`), so everyone using that gateway sees the same trends. Back
   it up with the configuration. A file that cannot be read is kept as `trends.json.bad`;
-- in central in its database, shared by all its users. Everyone signed in opens the saved trends
+- in Central in its database, shared by all its users. Everyone signed in opens the saved trends
   and can build trends without saving them; saving, changing and deleting needs the **Engineer**
   role or above, and each change is written to the audit log.
 
-In central the values come from the gateways' Sparkplug data: a gateway that goes offline leaves a
+In Central the values come from the gateways' Sparkplug data: a gateway that goes offline leaves a
 gap, values it buffered while it was cut off are drawn at their own time stamps, and a value that
 arrives twice is drawn once.
 
@@ -122,6 +122,6 @@ time,received,pen,gateway,endpoint,address,value,quality,note
 2027-01-15T08:00:03.000Z,2027-01-15T08:00:03.000Z,Feeder total,gw-1,rtu,1001,18446744073709551615,Uncertain,
 ```
 
-Times are UTC. `time` follows the trend's **Time stamp** choice; `gateway` is filled in central
+Times are UTC. `time` follows the trend's **Time stamp** choice; `gateway` is filled in Central
 only. Values are exact (64-bit integers as their digits); quality is `Good`, `Uncertain` or
 `Bad`, and `note` marks a time stamp that was too far ahead.

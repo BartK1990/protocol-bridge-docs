@@ -160,7 +160,7 @@ Many RTUs and Modbus gateways accept only one connection. So the check adapts to
   only the check talks to the device; afterwards it tries again.
 - **Online**: only the TCP steps, because the connection already works. Use the frame trace to
   see it. **Stop endpoint and run full check** runs all steps anyway; the endpoint's values become
-  invalid meanwhile, also for mapped servers, SCADA and central.
+  invalid meanwhile, also for mapped servers, SCADA and Central.
 
 The check never changes anything on the device: it sends no commands and no clock
 synchronisation.
@@ -378,7 +378,7 @@ fields, as the runtime API returns them.
 
 A trace keeps the newest 20,000 records on the desktop (5,000 on a gateway) and stops by itself
 after one hour. It is kept while the endpoint reconnects or is stopped and started, and it stays
-on the computer that runs the endpoint: it is never sent to central.
+on the computer that runs the endpoint: it is never sent to Central.
 
 ## Server endpoints
 

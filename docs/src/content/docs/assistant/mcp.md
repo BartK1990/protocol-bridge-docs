@@ -17,7 +17,7 @@ Protocol Bridge has no assistant of its own and calls no AI service. You bring t
 
 | The assistant can | The assistant can never |
 |---|---|
-| Read endpoints, points, mappings, calculations, driver descriptions, and (in central) central's own settings and deployments | Read a password, key, token or certificate: every secret is shown as *set* or *empty* |
+| Read endpoints, points, mappings, calculations, driver descriptions, and (in Central) Central's own settings and deployments | Read a password, key, token or certificate: every secret is shown as *set* or *empty* |
 | Check a configuration or a proposal against the runtime's check | Save, apply, deploy, start, stop, restart or roll back anything |
 | Write proposals: a title, a description and a set of changes | Send commands, publish values, test connections, browse a device or read registers |
 | With **Live values**: read current values, quality and endpoint health | Read history, or ask a device for a value |
@@ -43,11 +43,11 @@ person here.* Confirm it. Turning it off closes open sessions at once; the token
   machine*) and the page shows the same warning. Central always serves HTTPS.
 - **Desktop** listens on `127.0.0.1:5190` (the port is a setting), only while the switch is on
   and the window is open. While the app is closed, assistants cannot reach it.
-- **A gateway linked to central follows its *Local edits* setting.** While local edits are
+- **A gateway linked to Central follows its *Local edits* setting.** While local edits are
   allowed (or allowed by [override](../../gateway/connect-to-central/#blocking-local-edits)),
-  the proposal tools are offered, with a note in their descriptions that central manages the
-  gateway, that an applied change is reported to central as a local change and replaced by the
-  next deployment unless it is taken into central's draft, and that proposing at central is
+  the proposal tools are offered, with a note in their descriptions that Central manages the
+  gateway, that an applied change is reported to Central as a local change and replaced by the
+  next deployment unless it is taken into Central's draft, and that proposing at Central is
   preferred. Every proposal's review page shows the same warning, and an applied proposal is a
   local change. While local edits are blocked, or the runtime is too old to report the setting,
   the gateway offers reading only: the proposal tools are left out, a call answers *This
@@ -72,9 +72,9 @@ Each assistant connects as an **MCP client** with its own token. On the *MCP ser
 values and point names. Those leave your site for the assistant's provider, so turn it on only
 when you are fine with that.
 
-In central a client also has an **owner** (a central user; a client of a disabled or removed
+In Central a client also has an **owner** (a Central user; a client of a disabled or removed
 owner stops working) and a **scope**: all gateways, or chosen sites and gateways, and whether
-central's own configuration is included. Gateways outside the scope are invisible to the
+Central's own configuration is included. Gateways outside the scope are invisible to the
 assistant, as if they did not exist. Proposals show both: *Proposed by MCP client "Commissioning
 laptop, Claude" (owner: jsmith)*.
 
@@ -167,8 +167,8 @@ this needs the MCP server.
 
 ## Review the proposals
 
-**Proposed changes** (on a gateway or the desktop app, in the System group; in central, on the
-gateway's page next to the draft, and in Admin for central's own configuration) lists the
+**Proposed changes** (on a gateway or the desktop app, in the System group; in Central, on the
+gateway's page next to the draft, and in Admin for Central's own configuration) lists the
 proposals waiting for review with their title, client, target, size and age. A badge in the
 explorer counts them. The list stays available while MCP is off, so earlier proposals can still be
 reviewed.
@@ -179,7 +179,7 @@ Open one. The review page shows:
 2. **The changes**, computed by Protocol Bridge from the operations: endpoints, points, mappings,
    calculations and settings added, changed and removed. Never only the assistant's own summary.
 3. **Impact** on the running endpoints (none, live, reconnect, points added, changed or removed,
-   connected clients). In central, the effect on a deployment, and a note that applying changes
+   connected clients). In Central, the effect on a deployment, and a note that applying changes
    the draft only.
 4. **Check**: whether the configuration passes the runtime's check.
 5. **Secrets to fill in**: a new password or key is left empty by the assistant, and you type it
@@ -187,7 +187,7 @@ Open one. The review page shows:
    others are marked *(optional)* and may stay empty.
 6. **Conflicts**: operations whose object was changed after the proposal was made.
 
-**Open in editor** (Engineer or above in central, for a gateway's draft) opens the proposal's
+**Open in editor** (Engineer or above in Central, for a gateway's draft) opens the proposal's
 result in the editor's own pages, marked *new* and *changed*, without running anything. Adjust it
 there (rename an endpoint, remove points, fill in passwords) and use **Review and apply** in the
 bar to apply it once, or **Discard**. A change saved on the normal pages meanwhile makes the
@@ -196,8 +196,8 @@ reviewer*.
 
 **Apply** applies all of the proposal or none of it, after the usual confirmation with its impact.
 It is refused while there are conflicts, errors or unfilled required secrets. On a gateway the local user
-applies; in central, an Engineer or above applies to a gateway's **draft** (deploying stays the
-usual, separate step) and an Admin to central's own configuration.
+applies; in Central, an Engineer or above applies to a gateway's **draft** (deploying stays the
+usual, separate step) and an Admin to Central's own configuration.
 
 **Reject** takes an optional comment. The assistant can read it and make a smaller or better
 proposal.
@@ -205,7 +205,7 @@ proposal.
 If the target changed so that an operation no longer fits (someone edited the same endpoint), the
 proposal becomes **Stale** and cannot be applied; the assistant makes a new one. Changes to other
 objects do not make it stale. Drafts the assistant never submitted are deleted after 7 days,
-finished proposals after 90 days; central keeps their audit entries.
+finished proposals after 90 days; Central keeps their audit entries.
 
 ## Security model
 
@@ -214,7 +214,7 @@ finished proposals after 90 days; central keeps their audit entries.
   edit.
 - **No secrets in the assistant's context.** Passwords, keys, tokens and certificates are never
   read, and cannot be set: in a proposal a secret is only *keep* or *empty*. Users, roles,
-  single sign-on, API and MCP clients, certificates, enrollment tokens, the link to central and
+  single sign-on, API and MCP clients, certificates, enrollment tokens, the link to Central and
   the MCP switch itself cannot be read or proposed. Data access groups can be read as a summary,
   never proposed.
 - **Prompt injection.** Point names and descriptions can come from devices and vendor files and
@@ -223,7 +223,7 @@ finished proposals after 90 days; central keeps their audit entries.
   plant, and you see the real diff before anything is applied. Read the diff, not only the
   description.
 - **Tokens.** Stored only as hashes, shown once, rotated and revoked from the UI, separate from
-  data access tokens, and never sent in clear text between machines. In central, switching MCP on
+  data access tokens, and never sent in clear text between machines. In Central, switching MCP on
   or off, every token change and every proposal event are in the audit log with client, owner and
   reviewer.
 - **Limits per client.** 10 requests per second, 20 open proposals, 5,000 operations and 2 MB per
@@ -238,7 +238,7 @@ and it sees only the tools its client may call.
 
 | Tool | Returns or does | Needs |
 |---|---|---|
-| `list_gateways` | Gateways in scope with site, online state, deployed version (central) | Read |
+| `list_gateways` | Gateways in scope with site, online state, deployed version (Central) | Read |
 | `get_overview` | Endpoints, mapping and calculation counts, configuration hash | Read |
 | `list_drivers` | Protocols available, their settings, address syntax and point types | Read |
 | `get_endpoint` | One endpoint's settings, secrets redacted | Read |
@@ -246,18 +246,18 @@ and it sees only the tools its client may call.
 | `list_mappings`, `list_calculations` | The tables, paged | Read |
 | `get_configuration` | The whole configuration, secrets redacted (up to 2 MB) | Read |
 | `check_configuration` | The runtime's check of the configuration or of a proposal; saves nothing | Read |
-| `list_deployments` | Deployed versions with who, when and result (central) | Read |
-| `get_central_configuration` | Central's exposure rules, northbound settings and thresholds (central) | Read |
-| `get_data_access_summary` | Access groups, grants and members by name, no credentials (central) | Read |
+| `list_deployments` | Deployed versions with who, when and result (Central) | Read |
+| `get_central_configuration` | Central's exposure rules, northbound settings and thresholds (Central) | Read |
+| `get_data_access_summary` | Access groups, grants and members by name, no credentials (Central) | Read |
 | `get_values` | Current value, quality (`Good`, `Uncertain` or `Bad`, with its [conditions](../../concepts/#quality)) and age of an endpoint's points; can list only the good, the uncertain or the bad ones | Live values |
 | `get_endpoint_status` | State, health, last error, reconnects, connected clients | Live values |
-| `get_link_status` | The link to central (gateway, desktop), including local changes and the *Local edits* state | Live values |
-| `get_gateway_status` | Online state and resource figures of a gateway (central) | Live values |
+| `get_link_status` | The link to Central (gateway, desktop), including local changes and the *Local edits* state | Live values |
+| `get_gateway_status` | Online state and resource figures of a gateway (Central) | Live values |
 | `create_proposal` | Starts a proposal as a draft, visible only to its client | Read and propose |
 | `add_operations`, `remove_operations` | Changes the draft; answers with the diff, impact, check and secrets to fill in | Read and propose |
 | `get_proposal`, `list_proposals` | The client's own proposals, state and the reviewer's comment | Read and propose |
 | `submit_proposal` | Sends a draft for review, only when it passes the check | Read and propose |
 | `withdraw_proposal` | Withdraws a draft or a proposal waiting for review | Read and propose |
 
-In central, every gateway tool takes the gateway's id from `list_gateways`, and a proposal targets
-one gateway's draft or central's own configuration.
+In Central, every gateway tool takes the gateway's id from `list_gateways`, and a proposal targets
+one gateway's draft or Central's own configuration.
