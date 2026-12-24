@@ -13,6 +13,10 @@ A person reviews every proposal in the Protocol Bridge UI and applies or rejects
 
 Protocol Bridge has no assistant of its own and calls no AI service. You bring the assistant.
 
+On a test bench, a person can also let an assistant change and control the Gateway or the desktop app
+directly. That is a separate, clearly marked mode: see [Test bench mode](../test-bench/). This page
+describes normal operation, with that mode off.
+
 ## What it does, and what it does not
 
 | The assistant can | The assistant can never |
@@ -67,6 +71,8 @@ Each assistant connects as an **MCP client** with its own token. On the *MCP ser
 
 - **Read**: the read tools only.
 - **Read and propose**: the read tools and the proposal tools.
+- **Test bench** (Gateway and desktop app): as *Read and propose*. While a person has turned on
+  [test bench mode](../test-bench/), also live values and the tools that act at once.
 
 **Live values** is a separate choice, off by default. With it the assistant can read current
 values and point names. Those leave your site for the assistant's provider, so turn it on only
@@ -209,9 +215,10 @@ finished proposals after 90 days; Central keeps their audit entries.
 
 ## Security model
 
-- **Proposals only.** No tool changes a configuration, and no setting or role changes that. The
-  only way to apply is a person pressing *Apply* in the UI, which runs the same code as their own
-  edit.
+- **Proposals only.** No tool changes a configuration. The only way to apply is a person pressing
+  *Apply* in the UI, which runs the same code as their own edit. The one exception is
+  [test bench mode](../test-bench/) on a Gateway or desktop app: only a person can turn it on, and
+  every window and Central show that it is on.
 - **No secrets in the assistant's context.** Passwords, keys, tokens and certificates are never
   read, and cannot be set: in a proposal a secret is only *keep* or *empty*. Users, roles,
   single sign-on, API and MCP clients, certificates, enrollment tokens, the link to Central and
@@ -219,8 +226,8 @@ finished proposals after 90 days; Central keeps their audit entries.
   never proposed.
 - **Prompt injection.** Point names and descriptions can come from devices and vendor files and
   can contain instructions aimed at the assistant. Protocol Bridge cannot stop an assistant from
-  following them, so the design does not depend on the assistant: nothing it does changes the
-  plant, and you see the real diff before anything is applied. Read the diff, not only the
+  following them, so the design does not depend on the assistant: outside test bench mode nothing
+  it does changes the plant, and you see the real diff before anything is applied. Read the diff, not only the
   description.
 - **Tokens.** Stored only as hashes, shown once, rotated and revoked from the UI, separate from
   data access tokens, and never sent in clear text between machines. In Central, switching MCP on
@@ -261,3 +268,5 @@ and it sees only the tools its client may call.
 
 In Central, every gateway tool takes the gateway's id from `list_gateways`, and a proposal targets
 one gateway's draft or Central's own configuration.
+
+The tools of test bench mode are on [its own page](../test-bench/#what-the-assistant-can-do).

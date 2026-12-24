@@ -82,6 +82,7 @@ Client endpoints connect outwards and need no inbound rule.
 | `ProtocolBridge:AutoStart` | `true` | start enabled endpoints when the service starts |
 | `ProtocolBridge:Runtime` | `Process` | `Process`: the gateway starts the protocol runtime itself. `Remote`: connect to a runtime that already runs (set `RuntimeUrl` and `RuntimeToken`) |
 | `ProtocolBridge:Watch` | `On` | `Off` turns the [data watch](../../tester/data-watch/) off for the whole gateway, whatever its endpoints say |
+| `ProtocolBridge:TestBench` | `Allowed` | `Off` forbids [test bench mode](../../assistant/test-bench/) on this gateway |
 
 In `Process` mode the gateway starts `protocolbridge-runtime.exe` from its folder on `127.0.0.1`
 with a random port and token, and restarts it if it stops unexpectedly.
