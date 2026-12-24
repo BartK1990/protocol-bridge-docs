@@ -28,6 +28,8 @@ docs/                        Starlight documentation
   scripts/check-markdown.mjs checks that version after every build
 scripts/release-partial.sh   writes partials/release.html from the latest GitHub release
 .github/workflows/pages.yml  publishes site/ to GitHub Pages
+.github/workflows/audit.yml  checks the documentation build's packages for known vulnerabilities, daily
+.github/dependabot.yml       pull requests for vulnerable packages
 ```
 
 ## Preview locally
