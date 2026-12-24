@@ -1,5 +1,5 @@
 ---
-title: Connect to central
+title: Connect to Central
 description: Enroll a gateway with Protocol Bridge Central over MQTT (Sparkplug B) and receive signed configurations.
 sidebar:
   order: 4
@@ -13,16 +13,16 @@ import deployDark from '../../../assets/screens/central-deploy-dark.webp';
 
 Protocol Bridge Central follows many gateways: which are online, their live values, commands from
 operators and configurations deployed from one place. A gateway opens one outbound MQTT 5
-connection to central's broker (TLS with its own client certificate) and publishes every
+connection to Central's broker (TLS with its own client certificate) and publishes every
 endpoint as a Sparkplug B device. No inbound port is needed on the gateway; see
 [Security and NIS2](../security/) for the firewall rules and what protects the link.
 
-To read devices from the central host itself, without a separate gateway installation, turn on
-[central's local gateway](../local-gateway/): central enrolls and runs it for you.
+To read devices from the Central host itself, without a separate gateway installation, turn on
+[Central's local gateway](../local-gateway/): Central enrolls and runs it for you.
 
-## 1. Add the gateway in central
+## 1. Add the gateway in Central
 
-1. Sign in to central as an Admin. (The sign-in page and central's **⋯** menu link this
+1. Sign in to Central as an Admin. (The sign-in page and Central's **⋯** menu link this
    documentation.)
 2. Click **Add a gateway** on the toolbar of the **Gateways** page, or **+** next to
    *Gateways* in the explorer. Enter the **Gateway id** and the **Site** (1 to 32 characters:
@@ -50,7 +50,7 @@ gateway renews the certificate by itself 30 days before it expires.
   "caFile": "ca.pem",
   "certFile": "gateway.pem",
   "keyFile": "gateway.key",
-  "configPublicKey": "<shown on central's Configuration page>",
+  "configPublicKey": "<shown on Central's Configuration page>",
   "allowRemoteControl": false,
   "allowLocalEdits": false
 }
@@ -59,13 +59,13 @@ gateway renews the certificate by itself 30 days before it expires.
 | Field | Default | Meaning |
 |---|---|---|
 | `broker` | (required) | `mqtts://host[:8883]` |
-| `site`, `gateway` | (required) | the ids from central |
+| `site`, `gateway` | (required) | the ids from Central |
 | `caFile`, `certFile`, `keyFile` | | written by `enroll`; paths are relative to `link.json` |
-| `configPublicKey` | | the key that signs configurations; without it, configurations from central are refused |
-| `allowRemoteControl` | `false` | accept commands from central's operators |
-| `centralUrl` | the address the gateway enrolled with | central's web address (`https://...`), used for configuration uploads and in the banner on the gateway's pages |
-| `allowLocalEdits` | `false` | allow edits on the gateway even when central blocks them; see [Blocking local edits](#blocking-local-edits). Read at start: restart the runtime after changing it |
-| `bufferMaxMb` | `100` | values kept on disk while central is unreachable |
+| `configPublicKey` | | the key that signs configurations; without it, configurations from Central are refused |
+| `allowRemoteControl` | `false` | accept commands from Central's operators |
+| `centralUrl` | the address the gateway enrolled with | Central's web address (`https://...`), used for configuration uploads and in the banner on the gateway's pages |
+| `allowLocalEdits` | `false` | allow edits on the gateway even when Central blocks them; see [Blocking local edits](#blocking-local-edits). Read at start: restart the runtime after changing it |
+| `bufferMaxMb` | `100` | values kept on disk while Central is unreachable |
 
 Unknown fields are an error, so a misspelled security setting does not go unnoticed. This also
 means a runtime too old to know `centralUrl` or `allowLocalEdits` refuses to start with them in
@@ -81,52 +81,52 @@ To keep the gateway's web UI as well, run the runtime as its own service and set
 to `"Runtime": "Remote"` with `RuntimeUrl` (e.g. `http://127.0.0.1:5104`) and `RuntimeToken`
 in `appsettings.json` (see [Install the gateway](../install/#application-settings)).
 
-The gateway appears in central as online: in the explorer under *Gateways*, with its site and
+The gateway appears in Central as online: in the explorer under *Gateways*, with its site and
 its endpoints running, and on its own page with each endpoint's live values. The status bar
-at the bottom shows central's connection to the broker and how many gateways are online; it
-turns red while central has lost the broker. While central is unreachable, the gateway keeps
+at the bottom shows Central's connection to the broker and how many gateways are online; it
+turns red while Central has lost the broker. While Central is unreachable, the gateway keeps
 working and buffers values on disk; they are sent when the connection is back.
 
 <Image src={gatewayLight} alt="Central: the explorer with two gateways, and a gateway's page with its resources, and its endpoint's health and live values" class="dark:sl-hidden" />
 <Image src={gatewayDark} alt="Central: the explorer with two gateways, and a gateway's page with its resources, and its endpoint's health and live values" class="light:sl-hidden" />
 
-## Names and flags in central
+## Names and flags in Central
 
 Central's gateway page shows each point's name next to its address, and the value's
 [flags](../../tester/live-data-and-commands/#flags) next to its quality, as the gateway has them.
-The search finds points by name too. A rename on the gateway reaches central at once. With a
-gateway of an older version, central shows the points without names and flags.
+The search finds points by name too. A rename on the gateway reaches Central at once. With a
+gateway of an older version, Central shows the points without names and flags.
 
 A [read-only point](../../tester/live-data-and-commands/#read-only-points) has a lock before its
-name in central too, and central offers no command for it. Central's data access (REST, MQTT,
+name in Central too, and Central offers no command for it. Central's data access (REST, MQTT,
 OPC UA) never makes it a control, whatever the exposure rule says: its access is *read*, and a
 control to it is refused before anything is sent to the gateway. Changing the mark on the
-gateway reaches central at once.
+gateway reaches Central at once.
 
-## Health in central
+## Health in Central
 
 Central's page of a gateway shows, for each client endpoint, the same health strip, **Age**
 column and bad-point reasons as the gateway's own live data page (see
 [Live data and commands](../../tester/live-data-and-commands/#connection-health)). They travel
 as Sparkplug metrics under `Health/`; to keep the link's traffic low, the gateway sends changes
-to them at most once every 5 seconds per endpoint, so the *Last update* tile in central can be up
+to them at most once every 5 seconds per endpoint, so the *Last update* tile in Central can be up
 to 5 seconds behind the gateway's. The page is read-only, like the rest of it.
 
-## Data quality in central
+## Data quality in Central
 
-When the [data watch](../../tester/data-watch/) is on for an endpoint, the gateway's page in central shows its
+When the [data watch](../../tester/data-watch/) is on for an endpoint, the gateway's page in Central shows its
 observations, such as *frozen* or *spike*, and the page **Data quality** lists the points that have one across
 all gateways.
 
-## Trends in central
+## Trends in Central
 
-**Trends** in central's explorer draws points of any gateways on one live chart, with the same
+**Trends** in Central's explorer draws points of any gateways on one live chart, with the same
 page as the tester and the gateway: see [Trends](../../tester/trends/). On a gateway's page,
 **Add to trend** on a row, or above an endpoint's points for all shown points, starts one. Saved
-trends are kept in central's database and shared by its users; saving, changing and deleting them
+trends are kept in Central's database and shared by its users; saving, changing and deleting them
 needs the Engineer role, and each change is in the audit log.
 
-## Configurations from central
+## Configurations from Central
 
 **Configuration** on a gateway's toolbar opens its draft. Engineers edit it with the same
 endpoint, mapping and calculation editors as the tester: while the draft is open, its
@@ -136,7 +136,7 @@ gateway checks it.
 
 **Deploy as version** on the toolbar first shows what the deployment does to each endpoint and
 asks for a comment; **Deploy** then signs the version and announces it. If the gateway runs a
-configuration that central has not deployed, as before its first deployment, the panel says that
+configuration that Central has not deployed, as before its first deployment, the panel says that
 the version replaces it, and the button reads **Deploy anyway**. The gateway downloads
 it, verifies the signature and checksum, and applies it as a whole. Central shows each version
 as sent, applied or rejected; a version's page rolls back to it (**Roll back to this version**)
@@ -147,9 +147,9 @@ or copies it into the draft (**Edit from this version**).
 
 ### Local changes on the gateway
 
-A gateway linked to central can still be edited on its own pages or through its API, unless
-central blocks it (see [Blocking local edits](#blocking-local-edits)). The gateway reports
-whether its running configuration differs from the last version central deployed. These are
+A gateway linked to Central can still be edited on its own pages or through its API, unless
+Central blocks it (see [Blocking local edits](#blocking-local-edits)). The gateway reports
+whether its running configuration differs from the last version Central deployed. These are
 **local changes**: since when, where they came from (changes saved in the gateway's UI or API, or
 the configuration file changed while the runtime was stopped), and which endpoints (by id, up to
 100) and which sections (mappings, calculations, resources) differ. A deployment itself never
@@ -157,10 +157,10 @@ counts as a local change, and neither does a runtime upgrade.
 
 Central's gateway list and a gateway's configuration overview show one of:
 
-- **version N**: the gateway runs what central deployed.
+- **version N**: the gateway runs what Central deployed.
 - **version N, changed locally since …**: with local changes, the overview names the changed
   endpoints and sections.
-- **runs its own configuration**: nothing was ever deployed to it from central.
+- **runs its own configuration**: nothing was ever deployed to it from Central.
 - **version N rejected, runs M**: the gateway refused version N and keeps running M.
 - **Local changes unknown**: the gateway runtime is too old to report it, or the version was
   deployed before it could.
@@ -175,25 +175,25 @@ N.**, followed by one of:
 - blocked or override, see below.
 
 The confirmation after saving repeats the one-line warning. After a deployment replaced local
-changes, the banner and the **Link to central** section of the **Resources** page say *Version N+1
+changes, the banner and the **Link to Central** section of the **Resources** page say *Version N+1
 from Central replaced local changes made since …* until the next local change.
 
 ### See what changed, and take it into the draft
 
-On a gateway's configuration overview in central, **See what changed on the gateway** (Engineer
+On a gateway's configuration overview in Central, **See what changed on the gateway** (Engineer
 or above) asks the gateway for its running configuration and shows the difference from the
 deployed version. Secrets show only as *set* or *changed*, never their values. **Take into draft**
 replaces the draft with the gateway's configuration, after a confirmation that shows the
 difference from the current draft and warns if the draft had changes of its own. It is written to
-central's audit log. Nothing changes on the gateway; deploy as usual to make it the new version.
+Central's audit log. Nothing changes on the gateway; deploy as usual to make it the new version.
 
-How it works: central sends a one-time request over MQTT, and the gateway uploads its
-configuration over HTTPS to central's own address only: the `centralUrl` in `link.json`, else the
+How it works: Central sends a one-time request over MQTT, and the gateway uploads its
+configuration over HTTPS to Central's own address only: the `centralUrl` in `link.json`, else the
 address it enrolled with. It never follows a redirect. Central accepts the upload only with a valid
-one-time token (for one gateway, used once, and valid only while central waits for the
+one-time token (for one gateway, used once, and valid only while Central waits for the
 upload: 15 seconds), a matching checksum, at most 10 MB, and a configuration that passes the
 check. A
-gateway without central's address in `link.json` does not upload, and central says so. Stored
+gateway without Central's address in `link.json` does not upload, and Central says so. Stored
 secrets travel in their encrypted form.
 
 ### Deploying over local changes
@@ -220,7 +220,7 @@ its own configuration or cannot tell.
 
 A gateway's configuration overview has **Local edits: Allowed / Blocked** (default *Allowed*). It
 is saved in the draft and takes effect with the next deployment, like any change, and it is part
-of the signed configuration. A gateway runtime too old for this ignores the setting; central says
+of the signed configuration. A gateway runtime too old for this ignores the setting; Central says
 *The block needs a newer runtime*.
 
 While blocked, the gateway refuses every configuration change made through its UI or API (*This
@@ -232,9 +232,9 @@ starting, stopping and restarting endpoints, checks, browsing, frame traces, and
 
 **Override.** For emergencies and commissioning, set `"allowLocalEdits": true` in the gateway's
 `link.json` and restart the runtime. Local edits are then allowed despite the block. The gateway
-reports it, central shows a red **local edits allowed by override** badge on the gateway list and
+reports it, Central shows a red **local edits allowed by override** badge on the gateway list and
 writes it to the audit log the first time it sees it, and no deployment can remove it, because
-central cannot change `link.json`.
+Central cannot change `link.json`.
 
-A configuration from central cannot change `link.json`, so a bad deployment never cuts the
-gateway off from central.
+A configuration from Central cannot change `link.json`, so a bad deployment never cuts the
+gateway off from Central.

@@ -54,7 +54,7 @@ OPC UA. Behind them are the quality bits of IEC 104, which mappings carry from o
 another: **IV** invalid, **NT** not topical, **SB** substituted, **BL** blocked, **OV** overflow.
 
 An OPC UA status code stays exactly as the device sent it, for example *BadSensorFailure*, when the
-value goes on to an OPC UA client, through a gateway's OPC UA server or through central's. A mapping
+value goes on to an OPC UA client, through a gateway's OPC UA server or through Central's. A mapping
 that calculates a new value (a scale or an offset) sends the nearest general code instead.
 
 Central's data access gives the same three words and conditions, over REST and in its JSON

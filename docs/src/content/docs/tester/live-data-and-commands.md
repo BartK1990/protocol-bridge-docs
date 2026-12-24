@@ -103,7 +103,7 @@ value.
 | device faulted | the device reports a major fault; values may not be updated by its program |
 
 Today IEC 61850 sets them (see [IEC 61850](../iec61850/#quality-time-stamps-and-flags)), and EtherNet/IP sets *device faulted* (see [EtherNet/IP](../ethernet-ip/#quality-and-the-device-faulted-flag)). Server
-endpoints do not send flags on; a mapping keeps them in the gateway and in central.
+endpoints do not send flags on; a mapping keeps them in the gateway and in Central.
 
 ### Names
 
@@ -119,7 +119,7 @@ have up to 255 characters; shorter ones read better in tables.
 A point can be marked **read-only** when the device accepts no writes to it: a Logix tag whose
 External Access is *Read Only*, an OPC UA variable without write access, an IEC 61850 status or
 measurement. The table shows a lock before its name, and a client endpoint offers no
-**command** for it. If a command reaches it anyway (from the API, a mapping or central), it is
+**command** for it. If a command reaches it anyway (from the API, a mapping or Central), it is
 answered **Rejected** with *The point is read-only; the command was not sent.*, nothing goes to
 the device, and the endpoint's health counts it like a refusal from the device.
 
