@@ -21,7 +21,7 @@ site/
   partials/release.html      download buttons; regenerated from the latest release on deploy
 docs/                        Starlight documentation
   astro.config.mjs           title, sidebar, base path (SITE_BASE + /docs)
-  src/content/docs/          the pages (Markdown): concepts, tester/*, gateway/*, licence/*
+  src/content/docs/          the pages (Markdown): concepts, tester/*, gateway/*, license/*
   src/sections.mjs           the sidebar's groups, also the order of llms.txt
   src/markdown.ts, src/pages/  the Markdown version of the pages for AI assistants
   src/styles/brand.css       brand colours
@@ -97,10 +97,10 @@ The download section lists the files of the **latest release of this repository*
 
 1. Take the packages that the application's release workflow made, e.g.
    `ProtocolBridge-Tester-1.0.0-win-x64-portable.zip`. Never publish the output of a manual
-   `dotnet publish`: such a build is a development build, without the limits of a licence.
+   `dotnet publish`: such a build is a development build, without the limits of a license.
 2. Create a release here. Its notes contain the line `Release-Month: 2027-03`, with the month that
    the application's release states; a fix (`1.0.1`) keeps the month of its `1.0.0`. The download
-   section shows it, since it decides which licences cover the version:
+   section shows it, since it decides which licenses cover the version:
 
    ```bash
    gh release create v1.0.0 ProtocolBridge-Tester-1.0.0-win-x64-portable.zip \

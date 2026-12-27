@@ -15,7 +15,7 @@ fi
 jq -r '
   def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;") | gsub("\""; "&quot;");
   def size: if . >= 1048576 then "\((. / 1048576 * 10 | floor) / 10) MB" else "\((. / 1024) | floor) KB" end;
-  # The line "Release-Month: 2027-03" of the release notes, as "March 2027"; it decides which licences cover the release.
+  # The line "Release-Month: 2027-03" of the release notes, as "March 2027"; it decides which licenses cover the release.
   def month: [(.body // "") | scan("(?:^|\n)Release-Month: ([0-9]{4}-(?:0[1-9]|1[0-2]))(?![0-9])")][0][0]
     | if . then . + "-01T00:00:00Z" | fromdateiso8601 | strftime("%B %Y") else null end;
   "<div class=\"release-assets\">",
@@ -28,7 +28,7 @@ jq -r '
     "    <a class=\"btn\" href=\"\(.html_url | esc)\">Release \(.tag_name | esc)</a>" else empty end),
   "</div>",
   "<p class=\"release-meta\">Version <strong>\((.name // .tag_name) | esc)</strong>, published \(.published_at[0:10]).",
-  (month | if . then "    Release month <strong>\(.)</strong> (<a href=\"docs/licence/updates/\">which licences cover it</a>)." else empty end),
+  (month | if . then "    Release month <strong>\(.)</strong> (<a href=\"docs/license/updates/\">which licenses cover it</a>)." else empty end),
   "    <a href=\"\(.html_url | esc)\">Release notes</a> · <a href=\"https://github.com/\($repo)/releases\">all releases</a></p>"
 ' --arg repo "$repo" <<<"$json" > "$out"
 
