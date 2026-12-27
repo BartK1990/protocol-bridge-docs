@@ -18,6 +18,10 @@ software is needed.
 Requirements: Windows 10 or 11 (64-bit) with the Microsoft Edge WebView2 runtime, which is
 preinstalled on current Windows.
 
+Without a licence the tester runs as a [demo](../../licence/activate/#what-the-demo-does): one endpoint
+besides simulators, for 30 minutes at a time. That is enough for steps 1 to 3. Step 4 runs a second
+IEC 104 endpoint next to the first, which needs a licence.
+
 :::tip[Help from the app]
 These pages are one click away in the tester: **⋯** at the top right, then **Help** →
 **Documentation**. While no endpoint exists, the **Overview** also links

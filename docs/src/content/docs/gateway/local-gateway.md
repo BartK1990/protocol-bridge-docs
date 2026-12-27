@@ -42,6 +42,7 @@ container.
 | `Folder` | `local-gateway` in Central's data folder (`/data/local-gateway` in Docker) | Its configuration, link settings, key, certificates and offline buffer |
 | `AllowRemoteControl` | `false` | Accept commands from Central's operators |
 | `BufferMaxMb` | `100` | Values kept on disk while Central's broker is unreachable |
+| `LicenseFolder` | the machine's licence folder | The folder of its [licence](../../licence/activate/) |
 | `Watch` | `On` | `Off` turns the [data watch](../../tester/data-watch/) off for the whole local gateway |
 
 `AllowRemoteControl` and `BufferMaxMb` are Central settings on purpose: as on any gateway,
@@ -73,6 +74,17 @@ endpoints and deploy.
 - **System > Resources** lists the local gateway's process next to Central's own processes.
 - Central's monitoring API reports `"local": true` for the local gateway and its `process`
   (state, restarts and the last error).
+
+## Licence
+
+Central is free, but the local gateway is a gateway: it needs a **Gateway licence** for Central's
+machine. Without one it runs one endpoint for 30 minutes after each start, and its page shows the
+time left and the reason. A Gateway licence that is already on the machine covers it.
+
+Administrators activate and release the licence in the **Licence** section of the gateway's page, with
+the same files as on [any other gateway](../../licence/activate/). The audit log records each step.
+
+In Docker the local gateway cannot be licensed yet, so it runs with these limits.
 
 ## Server endpoints in Docker
 

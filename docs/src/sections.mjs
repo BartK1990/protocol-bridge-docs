@@ -5,5 +5,6 @@ export const sections = [
     { label: 'Start here', pages: ['index', 'concepts'] },
     { label: 'Tester', directory: 'tester' },
     { label: 'Gateway', directory: 'gateway' },
+    { label: 'Licence', directory: 'licence' },
     { label: 'AI assistant', directory: 'assistant' },
 ];
