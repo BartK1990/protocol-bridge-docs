@@ -21,7 +21,7 @@ site/
   partials/release.html      download buttons; regenerated from the latest release on deploy
 docs/                        Starlight documentation
   astro.config.mjs           title, sidebar, base path (SITE_BASE + /docs)
-  src/content/docs/          the pages (Markdown): concepts, tester/*, gateway/*
+  src/content/docs/          the pages (Markdown): concepts, tester/*, gateway/*, license/*
   src/sections.mjs           the sidebar's groups, also the order of llms.txt
   src/markdown.ts, src/pages/  the Markdown version of the pages for AI assistants
   src/styles/brand.css       brand colours
@@ -91,13 +91,20 @@ fits its diagram box (12.5 px text, about 6.5 px per character).
 1. In the repository settings, **Pages > Build and deployment > Source: GitHub Actions** (once).
 2. Every push to `main` builds the documentation into `site/docs/` and deploys `site/`.
 
-## Releasing the desktop app
+## Releasing
 
 The download section lists the files of the **latest release of this repository**.
 
-1. Build the desktop app (`dotnet publish apps/ProtocolBridge.Desktop -c Release -r win-x64` in the
-   application repository) and zip the output, e.g. `ProtocolBridge-Desktop-1.0.0-win-x64.zip`.
-2. Create a release here (`gh release create v1.0.0 ProtocolBridge-Desktop-1.0.0-win-x64.zip
-   --repo BartK1990/protocol-bridge-docs --notes "..."`).
+1. Take the packages that the application's release workflow made, e.g.
+   `ProtocolBridge-Tester-1.0.0-win-x64-portable.zip`. Never publish the output of a manual
+   `dotnet publish`: such a build is a development build, without the limits of a license.
+2. Create a release here. Its notes contain the line `Release-Month: 2027-03`, with the month that
+   the application's release states; a fix (`1.0.1`) keeps the month of its `1.0.0`. The download
+   section shows it, since it decides which licenses cover the version:
+
+   ```bash
+   gh release create v1.0.0 ProtocolBridge-Tester-1.0.0-win-x64-portable.zip \
+     --repo BartK1990/protocol-bridge-docs --notes $'What is new ...\n\nRelease-Month: 2027-03'
+   ```
 3. Publishing, editing or deleting a release redeploys the site, and the download buttons,
-   version and date update by themselves.
+   version, date and release month update by themselves.
